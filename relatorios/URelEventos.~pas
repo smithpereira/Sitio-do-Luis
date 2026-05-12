@@ -1,0 +1,23 @@
+unit URelEventos;
+
+interface
+
+uses Windows, SysUtils, Messages, Classes, Graphics, Controls,
+  StdCtrls, ExtCtrls, Forms, QuickRpt, QRCtrls;
+
+type
+  TrelEventos = class(TQuickRep)
+  private
+
+  public
+
+  end;
+
+var
+  relEventos: TrelEventos;
+
+implementation
+
+{$R *.DFM}
+
+end.

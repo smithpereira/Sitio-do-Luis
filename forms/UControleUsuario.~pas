@@ -1,0 +1,41 @@
+unit UControleUsuario;
+
+interface
+
+uses
+  Windows, Messages, SysUtils, Variants, Classes, Graphics, Controls, Forms,
+  Dialogs, Menus;
+
+type
+  TForm2 = class(TForm)
+    MainMenu1: TMainMenu;
+    Fechar1: TMenuItem;
+    Cadastro1: TMenuItem;
+    procedure Fechar1Click(Sender: TObject);
+    procedure Cadastro1Click(Sender: TObject);
+  private
+    { Private declarations }
+  public
+    { Public declarations }
+  end;
+
+var
+  Form2: TForm2;
+
+implementation
+
+uses uCadastroUsuario;
+
+{$R *.dfm}
+
+procedure TForm2.Fechar1Click(Sender: TObject);
+begin
+  close;
+end;
+
+procedure TForm2.Cadastro1Click(Sender: TObject);
+begin
+  manterusuario.ShowModal;
+end;
+
+end.

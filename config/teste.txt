@@ -1,0 +1,3667 @@
+TFGrausProf.PageControl1ChangeSender: TObject
+inicio
+      LoadSeries   //carregar series
+      // turmas
+      Select * from Turmas
+      where nrano='+IntToStrAuxNrAno
+	  
+      case a Aba  of //fazer em todas as abas //7 abas 0 a 
+         0: se  ComboBoxSerieEnt <>''
+            and nrserie='+ ComboBoxSerieEnt //series
+
+      and nrturma in select p.nrturma from profxturma p, bases b where  p.nrprof='+IntToStrAuxNrPess
+      and p.nrano='+IntToStrAuxNrAno+
+      and p.nrano=b.nrano and p.nrserie=b.nrserie and p.nrdisc=b.nrdisc'
+	  
+	  
+      case a Aba of //fazer  em todas as abas //7 abas 
+         0: se  ComboBoxDiscEnt <>''
+            and p.nrdisc='+ ComboBoxDiscEnt //disciplinas
+
+      order by descr
+	  
+      // turmas LEM
+      Select * from TurIng
+      where nrano=AuxNrAno
+      case a Aba of //fazer  em todas as abas //7 abas 
+         0: se  ComboBoxNivIngEnt <>''
+            and nrniv= ComboBoxNivIngEnt
+
+      and nrturma in select p.nrturing from profxturma p where  p.nrprof='+IntToStrAuxNrPess+' and p.nrano=AuxNrAno order by descr
+      // provas
+      Select * from TipoAval where nrano=AuxNrAno
+      // trimestre
+       and sigla <>'+#39+'4ª AE'+#39
+       and sigla <>'+#39+'TI'+#39
+       and sigla <>'+#39+'NPR'+#39
+       and sigla <>'+#39+'NP'+#39
+       and sigla <>'+#39+'APR'+#39
+       and sigla <>'+#39+'AP'+#39
+      //
+      case a Aba of //fazer com todas as abas
+         0: inicio
+            se  Bimestre for dse erente de vazio
+            faça  inicio
+                 se   ComboBoxDiscEnt ='Educação Física' or
+                    Copy ComboBoxDiscEnt ,1,4='Arte'
+                 faça  inicio
+                       and sigla<>'+#39+'1ª AE'+#39
+                       and sigla<>'+#39+'2ª AE'+#39
+                       and sigla<>'+#39+'3ª AE'+#39
+                      fim
+                 //
+                  and sigla <>'+#39+'PR'+#39
+                  and sigla <>'+#39+'CC'+#39
+                 se  ComboBoxBimestreEnt [1]='1'
+                 faça  inicio
+                       and sigla<>'+#39+'2ª AE'+#39
+                       and sigla<>'+#39+'3ª AE'+#39
+                      fim
+                 se  ComboBoxBimestreEnt [1]='2'
+                 faça  inicio
+                       and sigla<>'+#39+'1ª AE'+#39
+                       and sigla<>'+#39+'3ª AE'+#39
+                      fim
+                 se  ComboBoxBimestreEnt [1]='3'
+                 faça  inicio
+                       and sigla<>'+#39+'1ª AE'+#39
+                       and sigla<>'+#39+'2ª AE'+#39
+                      fim
+                 end
+            senao   and sigla in '+#39+'PR'+#39+','+#39+'CC'+#39+''
+            fim
+
+      fim
+      order by descr' 
+      //
+      // disciplinas
+       LoadFromFileDirSql+'\GrdDisc.txt'
+       and b.nrano='+IntToStrAuxNrAno
+      //
+      case a Aba of //fazer com as 7 abas
+         0: inicio
+             and b.nrformula<>0 and b.nrformula is not null'
+            //
+            se   ComboBoxSerieEnt <>''
+            faça  inicio
+                  and b.nrserie='+ ComboBoxSerieEnt
+                  and a.descr not like'+#39+'LEM%'+#39
+                 fim
+            se   ComboBoxNivIngEnt <>''
+            faça  inicio
+                 se  Copy ComboBoxNivIngEnt ,1,3='ESP' or Copy ComboBoxNivIngEnt ,1,2='EA'
+                 faça  inicio
+                      and a.descr like '+#39+'LEM - Espanhol%'+#39
+                      se   ComboBoxNivIngEnt ='ESP1' or  ComboBoxNivIngEnt ='EA1'
+                      faça  and a.descr like '+#39+'LEM - Espanhol - 1%'+#39
+                      se   ComboBoxNivIngEnt ='ESP2' or  ComboBoxNivIngEnt ='EA2'
+                       faça  and a.descr like '+#39+'LEM - Espanhol - 2%'+#39
+                      se   ComboBoxNivIngEnt ='ESP3'
+                      faça  and a.descr like '+#39+'LEM - Espanhol - 3%'+#39
+                      end
+                 senao  inicio
+                      se  ListBox1.Items[7]='CMS' and AuxNrAno>=41 and
+                          ComboBoxNivIngEnt ='LEM3ANO'   // TESTE CMS 3o ANO 2010
+                      faça  inicio
+                           and a.descr ='+#39+'LEM - Inglês'+#39+
+                              ' or a.descr like '+#39+'LEM - Espanhol - 3%'+#39+''
+                           se  Copy ComboBoxTurIngEnt ,1,3='ESP'
+                           faça  and a.descr like '+#39+'LEM - Esp%'+#39
+                           se  Copy ComboBoxTurIngEnt ,1,3='ING'
+                           faça  and a.descr like '+#39+'LEM - Ing%'+#39
+                           end
+                      senao  inicio
+                           and a.descr like '+#39+'LEM - Ing%'+#39
+                           se  Copy ComboBoxNivIngEnt ,1,3='ING'
+                           faça  inicio
+                                se  Copy ComboBoxNivIngEnt ,1,4='ING2'
+                                faça  and a.descr like '+#39+'LEM - Inglês - 2%'+#39
+                                se  Copy ComboBoxNivIngEnt ,1,4='ING3'
+                                faça  and a.descr like '+#39+'LEM - Inglês - 3%'+#39
+                                end
+                           senao  and a.descr not like '+#39+'LEM - Inglês - %'+#39
+                           fim
+                      fim
+                   fim
+            fim
+       
+      fim
+      se  a Aba<>4
+      faça   and a.nrdisc in select DISTINCT p.nrdisc from profxturma p where '+
+               ' p.nrprof='+IntToStrAuxNrPess+' and p.nrano='+IntToStrAuxNrAno+''
+      order by a.descr' 
+   fim
+   BitBtn9.Enabled := false 
+   case a Aba of
+      0:LoadEntrada 
+      1:LoadConsulta 
+      2:LoadAbst 
+      3:LoadNotasAula 
+      4:LoadFicOr 
+      5:LoadDiar 
+      6:LoadContProg 
+      7:LoadAPs 
+   fim
+fim
+
+  TFGrausProf.LoadAps 
+
+      for i := 0 to StringGrid5.RowCount-1 do
+         for j := 0 to 23 do
+            StringGrid5.Cells[j,i] :='' 
+{      // series
+      Select * from Series '
+      where temcmsm='+#39+'S'+#39
+      se   ComboBoxAno<=38
+      faça  
+	  
+	     and nrtiposer=1' senao  
+		 
+		and nrtiposer=2'
+		
+      se  GrpUsuar='COORD' or GrpUsuar='SUPESC'
+      faça  inicio
+ 
+            select nrserie from coordsup where nrano= ComboBoxAno
+              and nrpess='+NroUsuar   
+			  // +' and tipo='+#39+'S'+#39
+           se  .Eof
+           faça  QrySerie and nrserie=0' // anula
+           senao  inicio
+                AuxSQL := ' and nrserie=' 
+                while not .Eof do
+                inicio
+                   AuxSQL := AuxSQL + .FieldByName'nrserie'.AsString 
+                   .Next 
+                   se  not .Eof faça  AuxSQL := AuxSQL + ' or nrserie=' 
+                fim
+                AuxSQL := AuxSQL + '' 
+                QrySerie.SQL.AddAuxSQL
+                fim
+           fim
+      order by nrensino,descr
+      //turmas
+      Select * from Turmas'
+      where nrano= ComboBoxAno
+      se   ComboBoxSerAps <>''
+      and nrserie= ComboBoxSerAps
+      se  GrpUsuar='COORD' or GrpUsuar='SUPESC'
+      faça  inicio
+           select nrserie from coordsup where nrano= ComboBoxAno and nrpess=NroUsuar // cuidado !!! apenas supervisores
+           se  se for existir registro
+           faça   and nrserie=0' // anula
+           senao  inicio
+                AuxSQL :=and nrserie=' 
+                while not .Eof do
+                inicio
+                   AuxSQL := AuxSQL + .FieldByName'nrserie'.AsString 
+                   se  enquanto nao for o fim da tabela faça  AuxSQL := AuxSQL + ' or nrserie=' 
+                fim
+                AuxSQL := AuxSQL + '' 
+                fim
+           fim
+      order by descr' 
+      // Niv lem
+     Select * from NivIng where nrniving is not null'
+      se  GrpUsuar='COORD' or GrpUsuar='SUPESC'
+      faça  inicio
+ 
+           select nrserie from coordsup where nrano='+ ComboBoxAno+
+              ' and nrpess='+NroUsuar     // cuidado !!! apenas supervisores
+           se  .Eof
+           faça    and nrniving=0' // anula
+           senao  inicio
+                AuxSQL := ' and nrniving in select nrniv from matriculas where nrano='+
+                    ComboBoxAno+' and nrserie=' 
+                while not .Eof do
+                inicio
+                   AuxSQL := AuxSQL + .FieldByName'nrserie'.AsString 
+                   .Next 
+                   se  not .Eof faça  AuxSQL := AuxSQL + ' or nrserie=' 
+                fim
+                AuxSQL := AuxSQL + '' 
+                 .SQL.AddAuxSQL
+                fim
+           fim
+        order by descr'  
+      //turmas Ingles
+       Select * from TurIng'
+       where nrano='+ ComboBoxAno
+      se  ComboBoxNivAps <>''
+      faça  and nrniv='+ ComboBoxNivAps
+      se  GrpUsuar='COORD' or GrpUsuar='SUPESC'
+      faça  inicio
+           select nrserie from coordsup where nrano='+ ComboBoxAno+
+              ' and nrpess='+NroUsuar     // cuidado !!! apenas supervisores
+           se  .Eof
+           faça  Ing and nrniv=0' // anula
+           senao  inicio
+                AuxSQL := ' and nrniv in select nrniv from matriculas where nrano='+
+                    ComboBoxAno+' and nrserie=' 
+                while not .Eof do
+                inicio
+                   AuxSQL := AuxSQL + .FieldByName'nrserie'.AsString 
+                   .Next 
+                   se  not .Eof faça  AuxSQL := AuxSQL + ' or nrserie=' 
+                fim
+                AuxSQL := AuxSQL + '' 
+                Ing.SQL.AddAuxSQL
+                fim
+           fim
+      order by descr'
+      // disciplinas
+
+      LoadFromFileDirSql+'\GrdDisc.txt'
+        b.nrano='+ ComboBoxAno
+        b.nrformula<>0 and b.nrformula is not null'
+      se  RadioButton17.Checked
+      faça    a.descr not like'+#39+'LEM%'+#39
+      senao    a.descr like'+#39+'LEM%'+#39
+      se  ComboBoxSerAps <>''
+      faça    b.nrserie='+ ComboBoxSerAps
+      se   ComboBoxNivAps <>''
+      faça  inicio
+           se  Copy ComboBoxNivAps ,1,3='ESP' or Copy ComboBoxNivAps ,1,2='EA'
+           faça  inicio
+                  a.descr like '+#39+'LEM - Espanhol%'+#39
+                se   ComboBoxNivAps ='ESP1' or  ComboBoxNivAps ='EA1'
+                faça    a.descr like '+#39+'LEM - Espanhol - 1%'+#39
+                se   ComboBoxNivAps ='ESP2' or  ComboBoxNivAps ='EA2'
+                faça    a.descr like '+#39+'LEM - Espanhol - 2%'+#39
+                se   ComboBoxNivAps ='ESP3'
+                faça    a.descr like '+#39+'LEM - Espanhol - 3%'+#39
+                end
+           senao  inicio
+                se  ListBox1.Items[7]='CMS' and  ComboBoxAno>=41 and
+                    ComboBoxNivAps ='LEM3ANO'   // TESTE CMS 3o ANO 2010
+                faça  inicio
+                       a.descr ='+#39+'LEM - Inglês'+#39+
+                        ' or a.descr like '+#39+'LEM - Espanhol - 3%'+#39+''
+                     se  Copy ComboBoxTurLEMAps ,1,3='ESP'
+                     faça    a.descr like '+#39+'LEM - Esp%'+#39
+                     se  Copy ComboBoxTurLEMAps ,1,3='ING'
+                     faça    a.descr like '+#39+'LEM - Ing%'+#39
+                     end
+                senao  inicio
+                       a.descr like '+#39+'LEM - Ing%'+#39
+                     se  Copy ComboBoxNivAps ,1,3='ING'
+                     faça  inicio
+                          se  Copy ComboBoxNivAps ,1,4='ING2'
+                          faça    a.descr like '+#39+'LEM - Inglês - 2%'+#39
+                          se  Copy ComboBoxNivAps ,1,4='ING3'
+                          faça    a.descr like '+#39+'LEM - Inglês - 3%'+#39
+                          end
+                    senao    a.descr not like '+#39+'LEM - Inglês - %'+#39
+                    fim
+                fim
+           fim
+      QryGrdDiscorder by a.descr' QryGrdDisc      }
+      //
+      se   ComboBoxSerAps <>'' and  ComboBoxTurAps <>'' or
+             ComboBoxNivAps <>'' and  ComboBoxTurLEMAps <>'' and
+         ComboBoxBimAps <>'' and  ComboBoxDiscAps <>''  //and ComboBoxProvaVI <>''
+      faça  inicio
+           // busca bim e disc
+           Bim    := StrToIntComboBoxBimAps [1]
+           Nrdisc :=  ComboBoxDiscAps 
+           //
+           ComboBoxTipoAps.Enabled := true 
+           // ajusta botoes
+           BitBtn9.Enabled := true  // BitBtn24.Enabled := true 
+           BitBtn23.Enabled := true 
+           //
+           select altgraus1,altgraus1apr,altgraus2,altgraus2apr,altgraus3,altgraus3apr,altgraus4,altgrauspr from sistema'
+           
+           se  AuxBim<4
+           faça  inicio
+                se  .FieldByName'altgraus'+IntToStrBim.AsString='S'
+                faça  inicio
+                     BitBtn22.Enabled := true 
+                     Label56.Visible := False  Label56.Caption := ''  Label56.Repaint 
+                     end
+                senao  inicio
+                     BitBtn22.Enabled := false 
+                     Label56.Visible := True  Label56.Caption := 'Período Inválido para Entrada de Graus!'  Label56.Repaint 
+                     end
+                fim
+           //
+           // busca pesos vixturma  // nrprova = 1 = AP
+ 
+           se  RadioButton17.Checked                         // nrprova = 1
+           faça  select * from vixturma where nrprova=1 and nrturma='+ ComboBoxTurAps+
+                   ' and nrdisc='+IntToStrNrDisc+' and bimestre='+IntToStrBim
+           senao  select * from vixturma where nrprova=1 and nrturing='+ ComboBoxTurLEMAps+
+                   ' and nrdisc='+IntToStrNrDisc+' and bimestre='+IntToStrBim
+           
+           se  .Eof //and CopyGrpUsuar,1,3='STE' or GrpUsuar='COORD' or GrpUsuar='SUPESC'
+           faça  inicio
+      
+                se  RadioButton17.Checked
+                faça  insert into vixturma nrturma,nrdisc,bimestre,tipo,nrprova,'+
+                     'peso1,peso2,peso3,peso4,peso5,peso6,peso7,peso8,peso9,peso10,'+
+                     'peso11,peso12 values '+ ComboBoxTurAps+
+                     ','+IntToStrNrDisc+','+IntToStrBim+','+#39+'M'+#39+',1'+        // nrprova = 1
+                     ',1,1,1,1,1,1,1,1,1,1,1,1'
+                senao  insert into vixturma nrturing,nrdisc,bimestre,tipo,nrprova,'+
+                     'peso1,peso2,peso3,peso4,peso5,peso6,peso7,peso8,peso9,peso10,'+
+                     'peso11,peso12 values '+ ComboBoxTurLEMAps+
+                     ','+IntToStrNrDisc+','+IntToStrBim+','+#39+'M'+#39+',1'+       // nrprova = 1
+                     ',1,1,1,1,1,1,1,1,1,1,1,1'
+                 
+                fim
+           // busca pesos vixturma novamente
+ 
+           se  RadioButton17.Checked
+           faça  select * from vixturma where nrturma='+ ComboBoxTurAps+
+                  ' and nrdisc='+IntToStrNrDisc+' and bimestre='+IntToStrBim+' and nrprova=1'             // nrprova = 1
+           senao  select * from vixturma where nrturing='+ ComboBoxTurLEMAps+
+                 ' and nrdisc='+IntToStrNrDisc+' and bimestre='+IntToStrBim+' and nrprova=1'          // nrprova  = 1
+           
+           //
+           //se  .FieldByName'tipo'.AsString='M'
+           //faça  RadioButton9.Checked := true senao  RadioButton10.Checked := true 
+           //
+           Edit18   := .FieldByName'peso1'.AsString 
+           Edit19   := .FieldByName'peso2'.AsString 
+           Edit20   := .FieldByName'peso3'.AsString 
+           Edit21   := .FieldByName'peso4'.AsString 
+           Edit22   := .FieldByName'peso5'.AsString 
+           Edit23   := .FieldByName'peso6'.AsString 
+           Edit24   := .FieldByName'peso7'.AsString 
+           Edit25   := .FieldByName'peso8'.AsString 
+           Edit26   := .FieldByName'peso9'.AsString 
+           //
+           // busca pesos vixturma  // nrprova = 2 = APR
+ 
+           se  RadioButton17.Checked                         // nrprova = 2
+           faça  select * from vixturma where nrprova=2 and nrturma='+ ComboBoxTurAps+
+                   ' and nrdisc='+IntToStrNrDisc+' and bimestre='+IntToStrBim
+           senao  select * from vixturma where nrprova=2 and nrturing='+ ComboBoxTurLEMAps+
+                   ' and nrdisc='+IntToStrNrDisc+' and bimestre='+IntToStrBim
+           
+           se  .Eof //and CopyGrpUsuar,1,3='STE' or GrpUsuar='COORD' or GrpUsuar='SUPESC'
+           faça  inicio
+      
+                se  RadioButton17.Checked
+                faça  insert into vixturma nrturma,nrdisc,bimestre,tipo,nrprova,'+
+                     'peso1,peso2,peso3,peso4,peso5,peso6,peso7,peso8,peso9,peso10,'+
+                     'peso11,peso12 values '+ ComboBoxTurAps+
+                     ','+IntToStrNrDisc+','+IntToStrBim+','+#39+'M'+#39+',2'+        // nrprova = 2
+                     ',1,1,1,1,1,1,1,1,1,1,1,1'
+                senao  insert into vixturma nrturing,nrdisc,bimestre,tipo,nrprova,'+
+                     'peso1,peso2,peso3,peso4,peso5,peso6,peso7,peso8,peso9,peso10,'+
+                     'peso11,peso12 values '+ ComboBoxTurLEMAps+
+                     ','+IntToStrNrDisc+','+IntToStrBim+','+#39+'M'+#39+',2'+       // nrprova = 2
+                     ',1,1,1,1,1,1,1,1,1,1,1,1'
+                 
+                fim
+           // busca pesos vixturma novamente
+ 
+           se  RadioButton17.Checked
+           faça  select * from vixturma where nrturma='+ ComboBoxTurAps+
+                  ' and nrdisc='+IntToStrNrDisc+' and bimestre='+IntToStrBim+' and nrprova=2'             // nrprova = 2
+           senao  select * from vixturma where nrturing='+ ComboBoxTurLEMAps+
+                 ' and nrdisc='+IntToStrNrDisc+' and bimestre='+IntToStrBim+' and nrprova=2'          // nrprova  = 2
+           
+           //
+           //se  .FieldByName'tipo'.AsString='M'
+           //faça  RadioButton9.Checked := true senao  RadioButton10.Checked := true 
+           //
+           Edit27   := .FieldByName'peso1'.AsString 
+           Edit28   := .FieldByName'peso2'.AsString 
+           Edit29   := .FieldByName'peso3'.AsString 
+           Edit30   := .FieldByName'peso4'.AsString 
+           Edit31   := .FieldByName'peso5'.AsString 
+           Edit32   := .FieldByName'peso6'.AsString 
+           Edit33   := .FieldByName'peso7'.AsString 
+           Edit34   := .FieldByName'peso8'.AsString 
+           Edit35   := .FieldByName'peso9'.AsString 
+           //
+           LoadFromFileDirSql+'\GrdMatric.txt'
+           and a.situac <> '+#39+'Inativo'+#39
+            and a.situac not like '+#39+'Deslig%'+#39+
+              ' and a.situac<>'+#39+'Aprovado AE'+#39+' and a.situac<>'+#39+'Reprovado TRC'+
+              #39+' and a.situac<>'+#39+'Reprovado TRF'+#39
+            and a.nrano='+IntToStrAuxNrAno
+           //  and c.numero='+#39+'1381'+#39
+           se   ComboBoxSerAps <>''
+           faça   and a.nrserie='+ ComboBoxSerAps
+           se   ComboBoxTurAps <>''
+           faça   and a.nrturma='+ ComboBoxTurAps
+           se   ComboBoxNivAps <>''
+           faça   and a.nrniv='+ ComboBoxNivAps
+           se   ComboBoxTurLEMAps <>''
+           faça   and a.nrturing='+ ComboBoxTurLEMAps
+           //
+           se  ComboBoxTipoAps.ItemIndex<>0
+           faça  inicio
+                se  ListBox1.Items[7]='CMRJ' or ListBox1.Items[7]='CMB'  or
+                   ListBox1.Items[7]='CMR'  or ListBox1.Items[7]='CMPA' or
+                   ListBox1.Items[7]='CMF'  or ListBox1.Items[7]='CMJF' or
+                   ListBox1.Items[7]='CMBEL'
+                faça  inicio
+                     se  ComboBoxTipoAps.ItemIndex=1
+                     faça    and  a.nrmat in select v.nrmat from vis v, bases j '+
+                             ' where v.nrmat=a.nrmat and v.nrbase=j.nrbase and v.bimestre='+IntToStrBim+
+                             ' and j.nrdisc='+ ComboBoxDiscAps+
+                             ' and v.nrprova=1 '+ //   na ap
+                             ' and v.vi1>=0 and v.vi1<4.95 or v.vi2>=0 and v.vi2<4.95 '+
+                             ' or v.vi3>=0 and v.vi3<4.95 or v.vi4>=0 and v.vi4<4.95 '+
+                             ' or v.vi5>=0 and v.vi5<4.95 or v.vi6>=0 and v.vi6<4.95 '+
+                             ' or v.vi7>=0 and v.vi7<4.95 or v.vi8>=0 and v.vi8<4.95 '+
+                             ' or v.vi9>=0 and v.vi9<4.95    '+
+                             ' or '+
+                             ' a.nrmat in select x.nrmat from ajustaapr x where x.nrmat=a.nrmat and '+
+                             '   x.nrbimestre='+IntToStrBim+' and x.nrbase in select z.nrbase from bases z '+
+                             '   where z.nrano='+IntToStrAuxNrAno+
+                             '   and z.nrdisc='+ ComboBoxDiscAps+
+                             '     '+
+                             '  '
+                     se  ComboBoxTipoAps.ItemIndex=2
+                     faça    and  a.nrmat in select v.nrmat from vis v, bases j '+
+                             ' where v.nrmat=a.nrmat and v.nrbase=j.nrbase and v.bimestre='+IntToStrBim+
+                             ' and j.nrdisc='+ ComboBoxDiscAps+
+                             ' and v.nrprova=1 '+ //   na ap
+                             ' and v.vi1>=0 and v.vi1<4.95 or v.vi2>=0 and v.vi2<4.95 '+
+                             ' or v.vi3>=0 and v.vi3<4.95 or v.vi4>=0 and v.vi4<4.95 '+
+                             ' or v.vi5>=0 and v.vi5<4.95 or v.vi6>=0 and v.vi6<4.95 '+
+                             ' or v.vi7>=0 and v.vi7<4.95 or v.vi8>=0 and v.vi8<4.95 '+
+                             ' or v.vi9>=0 and v.vi9<4.95    '
+
+                     se  ComboBoxTipoAps.ItemIndex=3
+                     faça     and  a.nrmat in select x.nrmat from ajustaapr x where x.nrmat=a.nrmat and '+
+                             '   x.nrbimestre='+IntToStrBim+' and x.nrbase in select z.nrbase from bases z '+
+                             '   where z.nrano='+IntToStrAuxNrAno+
+                             '   and z.nrdisc='+ ComboBoxDiscAps+
+                             '     '+
+                             '  '
+                     end
+                senao  inicio
+                     se  ComboBoxTipoAps.ItemIndex=1
+                     faça    and  a.nrmat in select v.nrmat from vis v, bases j '+
+                             ' where v.nrmat=a.nrmat and v.nrbase=j.nrbase and v.bimestre='+IntToStrBim+
+                             ' and j.nrdisc='+ ComboBoxDiscAps+
+                             ' and v.nrprova=1 '+ //   na ap
+                             ' and v.vi1>=0 and v.vi1<5.45 or v.vi2>=0 and v.vi2<5.45 '+
+                             ' or v.vi3>=0 and v.vi3<5.45 or v.vi4>=0 and v.vi4<5.45 '+
+                             ' or v.vi5>=0 and v.vi5<5.45 or v.vi6>=0 and v.vi6<5.45 '+
+                             ' or v.vi7>=0 and v.vi7<5.45 or v.vi8>=0 and v.vi8<5.45 '+
+                             ' or v.vi9>=0 and v.vi9<5.45    '+
+                             ' or '+
+                             ' a.nrmat in select x.nrmat from ajustaapr x where x.nrmat=a.nrmat and '+
+                             '   x.nrbimestre='+IntToStrBim+' and x.nrbase in select z.nrbase from bases z '+
+                             '   where z.nrano='+IntToStrAuxNrAno+
+                             '   and z.nrdisc='+ ComboBoxDiscAps+
+                             '     '+
+                             '  '
+                     se  ComboBoxTipoAps.ItemIndex=2
+                     faça    and  a.nrmat in select v.nrmat from vis v, bases j '+
+                             ' where v.nrmat=a.nrmat and v.nrbase=j.nrbase and v.bimestre='+IntToStrBim+
+                             ' and j.nrdisc='+ ComboBoxDiscAps+
+                             ' and v.nrprova=1 '+ //   na ap
+                             ' and v.vi1>=0 and v.vi1<5.45 or v.vi2>=0 and v.vi2<5.45 '+
+                             ' or v.vi3>=0 and v.vi3<5.45 or v.vi4>=0 and v.vi4<5.45 '+
+                             ' or v.vi5>=0 and v.vi5<5.45 or v.vi6>=0 and v.vi6<5.45 '+
+                             ' or v.vi7>=0 and v.vi7<5.45 or v.vi8>=0 and v.vi8<5.45 '+
+                             ' or v.vi9>=0 and v.vi9<5.45    '
+
+                     se  ComboBoxTipoAps.ItemIndex=3
+                     faça    and  a.nrmat in select x.nrmat from ajustaapr x where x.nrmat=a.nrmat and '+
+                             '   x.nrbimestre='+IntToStrBim+' and x.nrbase in select z.nrbase from bases z '+
+                             '   where z.nrano='+IntToStrAuxNrAno+
+                             '   and z.nrdisc='+ ComboBoxDiscAps+
+                             '     '+
+                             '  '
+
+                     fim
+                fim
+           //
+            order by int4c.numero'
+             
+           Statusbar11.Panels[0]  := 'Número de Alunos: '+IntToStr .RecordCount
+           StringGrid5.RowCount :=  .RecordCount 
+           //
+           LinAtual := 0 
+           se   .RecordCount=0
+           faça  inicio
+                StringGrid5.Cells[0, LinAtual]  := ''  StringGrid5.Cells[1, LinAtual] := '' 
+                StringGrid5.Cells[2, LinAtual]  := ''  StringGrid5.Cells[3, LinAtual] := '' 
+                StringGrid5.Cells[4, LinAtual]  := ''  StringGrid5.Cells[5, LinAtual] := '' 
+                StringGrid5.Cells[6, LinAtual]  := ''  StringGrid5.Cells[7, LinAtual] := '' 
+                StringGrid5.Cells[8, LinAtual]  := ''  StringGrid5.Cells[9, LinAtual] := '' 
+                StringGrid5.Cells[10, LinAtual] := ''  StringGrid5.Cells[11, LinAtual] := '' 
+                StringGrid5.Cells[12, LinAtual] := ''  StringGrid5.Cells[13, LinAtual] := '' 
+                StringGrid5.Cells[14, LinAtual] := ''  StringGrid5.Cells[15, LinAtual] := '' 
+                StringGrid5.Cells[16, LinAtual] := ''  StringGrid5.Cells[17, LinAtual] := '' 
+                StringGrid5.Cells[18, LinAtual] := ''  StringGrid5.Cells[19, LinAtual] := '' 
+                StringGrid5.Cells[20, LinAtual] := ''  StringGrid5.Cells[21, LinAtual] := '' 
+                StringGrid5.Cells[22, LinAtual] := ''  
+                fim
+           //
+           for i := 0 to  .RecordCount+1 do
+              for j := 0 to 23 do
+                  StringGrid5.Cells[j,i] :='' 
+           while not  .Eof do
+           inicio
+              StringGrid5.Cells[0, LinAtual] :=  .FieldByName'NOMEGUERRA'.AsString 
+              StringGrid5.Cells[1, LinAtual] :=  .FieldByName'NUMERO'.AsString 
+              // busca base
+              QryBases.First 
+              se   not QryBases.Locate'NRANO NRSERIE NRDISC',
+                  VarArrayOf[AuxNrAno,DM. .FieldByName'nrserie'.AsString,
+                  Nrdisc],[loCaseInsensitive]
+              faça  ShowMessage'ERRO! A Base não possui esta disciplina'+#13+'para o aluno '+
+                       .FieldByName'NUMERO'.AsString+'!'
+              senao  inicio
+                   nrbase := QryBases.FieldByName'nrbase'.AsInteger 
+                   // nrprova = 1 = ap
+          select * from vis where nrbase='+
+                      IntToStrnrbase+' and nrmat='+ .FieldByName'nrmat'.AsString+
+                      ' and bimestre='+IntToStrBim+' and nrprova=1'
+                   
+                   se  .FieldByName'vi1'.AsString<>''
+                   faça  StringGrid5.Cells[2, LinAtual] := FormatFloat'#0.0',.FieldByName'vi1'.AsFloat
+                   senao  StringGrid5.Cells[2, LinAtual] := '' 
+                   se  .FieldByName'vi2'.AsString<>''
+                   faça  StringGrid5.Cells[3, LinAtual] := FormatFloat'#0.0',.FieldByName'vi2'.AsFloat
+                   senao  StringGrid5.Cells[3, LinAtual] := '' 
+                   se  .FieldByName'vi3'.AsString<>''
+                   faça  StringGrid5.Cells[4, LinAtual] := FormatFloat'#0.0',.FieldByName'vi3'.AsFloat
+                   senao  StringGrid5.Cells[4, LinAtual] := '' 
+                   se  .FieldByName'vi4'.AsString<>''
+                   faça  StringGrid5.Cells[5, LinAtual] := FormatFloat'#0.0',.FieldByName'vi4'.AsFloat
+                   senao  StringGrid5.Cells[5, LinAtual] := '' 
+                   se  .FieldByName'vi5'.AsString<>''
+                   faça  StringGrid5.Cells[6, LinAtual] := FormatFloat'#0.0',.FieldByName'vi5'.AsFloat
+                   senao  StringGrid5.Cells[6, LinAtual] := '' 
+                   se  .FieldByName'vi6'.AsString<>''
+                   faça  StringGrid5.Cells[7, LinAtual] := FormatFloat'#0.0',.FieldByName'vi6'.AsFloat
+                   senao  StringGrid5.Cells[7, LinAtual] := '' 
+                   se  .FieldByName'vi7'.AsString<>''
+                   faça  StringGrid5.Cells[8, LinAtual] := FormatFloat'#0.0',.FieldByName'vi7'.AsFloat
+                   senao  StringGrid5.Cells[8, LinAtual] := '' 
+                   se  .FieldByName'vi8'.AsString<>''
+                   faça  StringGrid5.Cells[9, LinAtual] := FormatFloat'#0.0',.FieldByName'vi8'.AsFloat
+                   senao  StringGrid5.Cells[9, LinAtual] := '' 
+                   se  .FieldByName'vi9'.AsString<>''
+                   faça  StringGrid5.Cells[10, LinAtual] := FormatFloat'#0.0',.FieldByName'vi9'.AsFloat
+                   senao  StringGrid5.Cells[10, LinAtual] := '' 
+                   se  .FieldByName'bonus'.AsString<>''
+                   faça  StringGrid5.Cells[20, LinAtual] := FormatFloat'#0.0',.FieldByName'bonus'.AsFloat
+                   senao  StringGrid5.Cells[20, LinAtual] := '' 
+                   //
+                   // nrprova = 2 = apr
+          select * from vis where nrbase='+
+                      IntToStrnrbase+' and nrmat='+ .FieldByName'nrmat'.AsString+
+                      ' and bimestre='+IntToStrBim+' and nrprova=2'
+                   
+                   se  .FieldByName'vi1'.AsString<>''
+                   faça  StringGrid5.Cells[11, LinAtual] := FormatFloat'#0.0',.FieldByName'vi1'.AsFloat
+                   senao  StringGrid5.Cells[11, LinAtual] := '' 
+                   se  .FieldByName'vi2'.AsString<>''
+                   faça  StringGrid5.Cells[12, LinAtual] := FormatFloat'#0.0',.FieldByName'vi2'.AsFloat
+                   senao  StringGrid5.Cells[12, LinAtual] := '' 
+                   se  .FieldByName'vi3'.AsString<>''
+                   faça  StringGrid5.Cells[13, LinAtual] := FormatFloat'#0.0',.FieldByName'vi3'.AsFloat
+                   senao  StringGrid5.Cells[13, LinAtual] := '' 
+                   se  .FieldByName'vi4'.AsString<>''
+                   faça  StringGrid5.Cells[14, LinAtual] := FormatFloat'#0.0',.FieldByName'vi4'.AsFloat
+                   senao  StringGrid5.Cells[14, LinAtual] := '' 
+                   se  .FieldByName'vi5'.AsString<>''
+                   faça  StringGrid5.Cells[15, LinAtual] := FormatFloat'#0.0',.FieldByName'vi5'.AsFloat
+                   senao  StringGrid5.Cells[15, LinAtual] := '' 
+                   se  .FieldByName'vi6'.AsString<>''
+                   faça  StringGrid5.Cells[16, LinAtual] := FormatFloat'#0.0',.FieldByName'vi6'.AsFloat
+                   senao  StringGrid5.Cells[16, LinAtual] := '' 
+                   se  .FieldByName'vi7'.AsString<>''
+                   faça  StringGrid5.Cells[17, LinAtual] := FormatFloat'#0.0',.FieldByName'vi7'.AsFloat
+                   senao  StringGrid5.Cells[17, LinAtual] := '' 
+                   se  .FieldByName'vi8'.AsString<>''
+                   faça  StringGrid5.Cells[18, LinAtual] := FormatFloat'#0.0',.FieldByName'vi8'.AsFloat
+                   senao  StringGrid5.Cells[18, LinAtual] := '' 
+                   se  .FieldByName'vi9'.AsString<>''
+                   faça  StringGrid5.Cells[19, LinAtual] := FormatFloat'#0.0',.FieldByName'vi9'.AsFloat
+                   senao  StringGrid5.Cells[19, LinAtual] := '' 
+                   // bonus na AP !!!!! CUIDADO
+                   //se  .FieldByName'bonus'.AsString<>''
+                   //faça  StringGrid5.Cells[20, LinAtual] := FormatFloat'#0.0',.FieldByName'bonus'.AsFloat
+                   //senao  StringGrid5.Cells[20, LinAtual] := '' 
+                   fim
+               .Next  LinAtual := LinAtual + 1 
+           fim
+           StringGrid5.RowCount :=  .RecordCount 
+           //
+           MontagridAps 
+           StringGrid5.SetFocus 
+           fim
+   fim
+fim
+
+  TFGrausProf.MontaGridAps 
+var i, Lin,Col,Divisor1,Divisor2:integer 
+    bonus,Soma1,Soma2,result1,result2:real 
+inicio
+   se  TrimEdit18 <>''  and TrimEdit19 <>''  and TrimEdit20 <>''  and
+       TrimEdit21 <>''  and TrimEdit22 <>''  and TrimEdit23 <>''  and
+       TrimEdit24 <>''  and TrimEdit25 <>''  and TrimEdit26 <>''  and
+       TrimEdit27 <>''  and TrimEdit28 <>''  and TrimEdit29 <>''  and
+       TrimEdit30 <>''  and TrimEdit31 <>''  and TrimEdit32 <>''  and
+       TrimEdit33 <>''  and TrimEdit34 <>''  and TrimEdit35 <>''  and
+       TrimEdit18 <>'.'  and TrimEdit19 <>'.'  and TrimEdit20 <>'.'  and
+       TrimEdit21 <>'.'  and TrimEdit22 <>'.'  and TrimEdit23 <>'.'  and
+       TrimEdit24 <>'.'  and TrimEdit25 <>'.'  and TrimEdit26 <>'.'  and
+       TrimEdit27 <>'.'  and TrimEdit28 <>'.'  and TrimEdit29 <>'.'  and
+       TrimEdit30 <>'.'  and TrimEdit31 <>'.'  and TrimEdit32 <>'.'  and
+       TrimEdit33 <>'.'  and TrimEdit34 <>'.'  and TrimEdit35 <>'.'
+   faça  with DM do
+        inicio
+           // GRID1
+           Lin := 0 
+           while Lin<=StringGrid5.RowCount-1 do
+           inicio
+              {se  StringGrid3.Cells[11, Lin]<>''
+              faça  se  StrToFloatStringGrid3.Cells[11, Lin]>1
+                   faça  StringGrid3.Cells[11, Lin] := '' }
+              se  RadioButton9.Checked OR ListBox1.Items[7]='CMB'
+              faça  inicio
+                   // ap
+                   bonus := 0 
+                   Divisor1 := 0  Soma1 := 0  result1 := 0 
+                   Divisor2 := 0  Soma2 := 0  result2 := 0 
+                   for Col := 2 to 19 do
+                   inicio
+                   se  StringGrid5.Cells[Col, Lin]<>''
+                   faça  inicio
+                        case col of
+                        2:  inicio
+                            Divisor1 := Divisor1 + StrToIntEdit18 
+                            Soma1    := Soma1 + StrToFloatStringGrid5.Cells[Col, Lin]*StrToFloatEdit18 
+                            Divisor2 := Divisor2 + StrToIntEdit18 
+                            Soma2    := Soma2 + StrToFloatStringGrid5.Cells[Col, Lin]*StrToFloatEdit18 
+                            fim
+                        3:  inicio
+                            Divisor1 := Divisor1 + StrToIntEdit19 
+                            Soma1    := Soma1 + StrToFloatStringGrid5.Cells[Col, Lin]*StrToFloatEdit19 
+                            Divisor2 := Divisor2 + StrToIntEdit19 
+                            Soma2    := Soma2 + StrToFloatStringGrid5.Cells[Col, Lin]*StrToFloatEdit19 
+                            fim
+                        4:  inicio
+                            Divisor1 := Divisor1 + StrToIntEdit20 
+                            Soma1    := Soma1 + StrToFloatStringGrid5.Cells[Col, Lin]*StrToFloatEdit20 
+                            Divisor2 := Divisor2 + StrToIntEdit20 
+                            Soma2    := Soma2 + StrToFloatStringGrid5.Cells[Col, Lin]*StrToFloatEdit20 
+                            fim
+                        5:  inicio
+                            Divisor1 := Divisor1+ StrToIntEdit21 
+                            Soma1    := Soma1 + StrToFloatStringGrid5.Cells[Col, Lin]*StrToFloatEdit21 
+                            Divisor2 := Divisor2 + StrToIntEdit21 
+                            Soma2    := Soma2 + StrToFloatStringGrid5.Cells[Col, Lin]*StrToFloatEdit21 
+                            fim
+                        6:  inicio
+                            Divisor1 := Divisor1 + StrToIntEdit22 
+                            Soma1    := Soma1 + StrToFloatStringGrid5.Cells[Col, Lin]*StrToFloatEdit22 
+                            Divisor2 := Divisor2 + StrToIntEdit22 
+                            Soma2    := Soma2 + StrToFloatStringGrid5.Cells[Col, Lin]*StrToFloatEdit22 
+                            fim
+                        7:  inicio
+                            Divisor1 := Divisor1 + StrToIntEdit23 
+                            Soma1    := Soma1 + StrToFloatStringGrid5.Cells[Col, Lin]*StrToFloatEdit23 
+                            Divisor2 := Divisor2 + StrToIntEdit23 
+                            Soma2    := Soma2 + StrToFloatStringGrid5.Cells[Col, Lin]*StrToFloatEdit23 
+                            fim
+                        8:  inicio
+                            Divisor1 := Divisor1 + StrToIntEdit24 
+                            Soma1    := Soma1 + StrToFloatStringGrid5.Cells[Col, Lin]*StrToFloatEdit24 
+                            Divisor2 := Divisor2 + StrToIntEdit24 
+                            Soma2    := Soma2 + StrToFloatStringGrid5.Cells[Col, Lin]*StrToFloatEdit24 
+                            fim
+                        9:  inicio
+                            Divisor1 := Divisor1 + StrToIntEdit25 
+                            Soma1    := Soma1 + StrToFloatStringGrid5.Cells[Col, Lin]*StrToFloatEdit25 
+                            Divisor2 := Divisor2 + StrToIntEdit25 
+                            Soma2    := Soma2 + StrToFloatStringGrid5.Cells[Col, Lin]*StrToFloatEdit25 
+                            fim
+                        10: inicio
+                            Divisor1 := Divisor1 + StrToIntEdit26 
+                            Soma1    := Soma1 + StrToFloatStringGrid5.Cells[Col, Lin]*StrToFloatEdit26 
+                            Divisor2 := Divisor2 + StrToIntEdit26 
+                            Soma2    := Soma2 + StrToFloatStringGrid5.Cells[Col, Lin]*StrToFloatEdit26 
+                            fim
+                        11: inicio
+                            Divisor2 := Divisor2 + StrToIntEdit27 
+                            Soma2    := Soma2 + StrToFloatStringGrid5.Cells[Col, Lin]*StrToFloatEdit27 
+                            fim
+                        12: inicio
+                            Divisor2 := Divisor2 + StrToIntEdit28 
+                            Soma2    := Soma2 + StrToFloatStringGrid5.Cells[Col, Lin]*StrToFloatEdit28 
+                            fim
+                        13: inicio
+                            Divisor2 := Divisor2 + StrToIntEdit29 
+                            Soma2    := Soma2 + StrToFloatStringGrid5.Cells[Col, Lin]*StrToFloatEdit29 
+                            fim
+                        14: inicio
+                            Divisor2 := Divisor2 + StrToIntEdit30 
+                            Soma2    := Soma2 + StrToFloatStringGrid5.Cells[Col, Lin]*StrToFloatEdit30 
+                            fim
+                        15: inicio
+                            Divisor2 := Divisor2 + StrToIntEdit31 
+                            Soma2    := Soma2 + StrToFloatStringGrid5.Cells[Col, Lin]*StrToFloatEdit31 
+                            fim
+                        16: inicio
+                            Divisor2 := Divisor2 + StrToIntEdit32 
+                            Soma2    := Soma2 + StrToFloatStringGrid5.Cells[Col, Lin]*StrToFloatEdit32 
+                            fim
+                        17: inicio
+                            Divisor2 := Divisor2 + StrToIntEdit33 
+                            Soma2    := Soma2 + StrToFloatStringGrid5.Cells[Col, Lin]*StrToFloatEdit33 
+                            fim
+                        18: inicio
+                            Divisor2 := Divisor2 + StrToIntEdit34 
+                            Soma2    := Soma2 + StrToFloatStringGrid5.Cells[Col, Lin]*StrToFloatEdit34 
+                            fim
+                        19: inicio
+                            Divisor2 := Divisor2 + StrToIntEdit35 
+                            Soma2    := Soma2 + StrToFloatStringGrid5.Cells[Col, Lin]*StrToFloatEdit35 
+                            fim
+                        fim
+                        fim
+                   fim
+                   //
+                   se  Divisor1>0
+                   faça  inicio
+                        se  StringGrid5.Cells[20, Lin]<>''
+                        faça  inicio
+                             bonus := StrToFloatStringGrid5.Cells[20, Lin]
+                             //result := Soma/Divisor+bonus*10+0.1/10
+                             result1 := Soma1/Divisor1+bonus 
+                             se  result1>10 faça  result1 := 10 
+                             StringGrid5.Cells[21, Lin] := FormatFloat'#0.0',GrauComVirgresult1,1
+                             end
+                        senao  inicio
+                             result1 := Soma1/Divisor1 
+                             se  result1>10 faça  result1 := 10 
+                             StringGrid5.Cells[21, Lin] := FormatFloat'#0.0',GrauComVirgresult1,1
+                             fim
+                        end
+                   senao  inicio
+                        se  StringGrid5.Cells[20, Lin]<>''
+                        faça  StringGrid5.Cells[21, Lin] := StringGrid5.Cells[20, Lin]
+                        senao  StringGrid5.Cells[21, Lin] := '' 
+                        fim
+                   //
+                   se  StringGrid5.Cells[11, Lin]='' and StringGrid5.Cells[12, Lin]='' and
+                      StringGrid5.Cells[13, Lin]='' and StringGrid5.Cells[14, Lin]='' and
+                      StringGrid5.Cells[15, Lin]='' and StringGrid5.Cells[16, Lin]='' and
+                      StringGrid5.Cells[17, Lin]='' and StringGrid5.Cells[18, Lin]='' and
+                      StringGrid5.Cells[19, Lin]=''
+                   faça  StringGrid5.Cells[22, Lin] := ''    // sem apr
+                   senao  inicio
+                        se  Divisor2>0
+                        faça  inicio
+                             se  StringGrid5.Cells[20, Lin]<>''
+                             faça  inicio
+                                  bonus := StrToFloatStringGrid5.Cells[20, Lin]
+                                  //result := Soma/Divisor+bonus*10+0.1/10
+                                  result2 := Soma2/Divisor2+bonus 
+                                  se  result2>10 faça  result2 := 10 
+                                  StringGrid5.Cells[22, Lin] := FormatFloat'#0.0',GrauComVirgresult2,1
+                                  end
+                             senao  inicio
+                                  result2 := Soma2/Divisor2 
+                                  se  result2>10 faça  result2 := 10 
+                                  StringGrid5.Cells[22, Lin] := FormatFloat'#0.0',GrauComVirgresult2,1
+                                  fim
+                             end
+                        senao  inicio
+                             se  StringGrid5.Cells[20, Lin]<>''
+                             faça  StringGrid5.Cells[22, Lin] := StringGrid5.Cells[20, Lin]
+                             senao  StringGrid5.Cells[22, Lin] := '' 
+                             fim
+                        fim
+                   end
+              senao  inicio        //somatorio   CUIDAO AJUSTAR
+                   {bonus := 0 
+                   Soma1 := 0  bonus := 0  result1 := 0 
+                   for Col := 2 to 19 do
+                   inicio
+                   se  StringGrid5.Cells[Col, Lin]<>''
+                   faça  inicio
+                        case col of
+                        2:  inicio
+                            Soma := Soma + StrToFloatStringGrid5.Cells[Col, Lin]*StrToFloatEdit18 
+                            fim
+                        3:  inicio
+                            Soma := Soma + StrToFloatStringGrid5.Cells[Col, Lin]*StrToFloatEdit19 
+                            fim
+                        4:  inicio
+                            Soma := Soma + StrToFloatStringGrid5.Cells[Col, Lin]*StrToFloatEdit20 
+                            fim
+                        5:  inicio
+                            Soma := Soma + StrToFloatStringGrid5.Cells[Col, Lin]*StrToFloatEdit21 
+                            fim
+                        6:  inicio
+                            Soma := Soma + StrToFloatStringGrid5.Cells[Col, Lin]*StrToFloatEdit22 
+                            fim
+                        7:  inicio
+                            Soma := Soma + StrToFloatStringGrid5.Cells[Col, Lin]*StrToFloatEdit23 
+                            fim
+                        8:  inicio
+                            Soma := Soma + StrToFloatStringGrid5.Cells[Col, Lin]*StrToFloatEdit24 
+                            fim
+                        9:  inicio
+                            Soma := Soma + StrToFloatStringGrid5.Cells[Col, Lin]*StrToFloatEdit25 
+                            fim
+                        10: inicio
+                            Soma := Soma + StrToFloatStringGrid5.Cells[Col, Lin]*StrToFloatEdit26 
+                            fim
+                        11: inicio
+                            Soma := Soma + StrToFloatStringGrid5.Cells[Col, Lin]*StrToFloatEdit27 
+                            fim
+                        12: inicio
+                            Soma := Soma + StrToFloatStringGrid5.Cells[Col, Lin]*StrToFloatEdit28 
+                            fim
+                        13: inicio
+                            Soma := Soma + StrToFloatStringGrid5.Cells[Col, Lin]*StrToFloatEdit29 
+                            fim
+                        14: inicio
+                            Soma := Soma + StrToFloatStringGrid5.Cells[Col, Lin]*StrToFloatEdit30 
+                            fim
+                        15: inicio
+                            Soma := Soma + StrToFloatStringGrid5.Cells[Col, Lin]*StrToFloatEdit31 
+                            fim
+                        16:  inicio
+                            Soma := Soma + StrToFloatStringGrid5.Cells[Col, Lin]*StrToFloatEdit32 
+                            fim
+                        17:  inicio
+                            Soma := Soma + StrToFloatStringGrid5.Cells[Col, Lin]*StrToFloatEdit33 
+                            fim
+                        18:  inicio
+                            Soma := Soma + StrToFloatStringGrid5.Cells[Col, Lin]*StrToFloatEdit34 
+                            fim
+                        19: inicio
+                            Soma := Soma + StrToFloatStringGrid5.Cells[Col, Lin]*StrToFloatEdit35 
+                            fim
+
+                        fim
+                        fim
+                   fim
+                   se  StringGrid5.Cells[20, Lin]<>''
+                   faça  inicio
+                        bonus := StrToFloatStringGrid5.Cells[20, Lin]
+                        result := Soma+bonus 
+                        se  result>10 faça  result := 10 
+                        StringGrid5.Cells[21, Lin] := FormatFloat '#0.0',GrauComVirgresult,1
+                        end
+                   senao  inicio
+                        result := Soma 
+                        se  result>10 faça  result := 10 
+                        se  Soma>0
+                        faça  StringGrid5.Cells[21, Lin] := FormatFloat'#0.0',GrauComVirgresult,1
+                        senao  StringGrid5.Cells[21, Lin] := '' 
+                        fim 
+                   fim
+              incLin
+           fim
+        fim
+fim
+
+  TFGrausProf.GravaNotasAps 
+var NrMat,Lin,i,NumAlu:integer 
+    AuxTexto,tipo:string 
+    UnidProgress,ValProgress:real 
+    AuxNrTpAval1,AuxNrTpAval2:integer 
+    nrserie:integer 
+inicio
+   With DM do
+   inicio
+      tipo := 'M' 
+      se  RadioButton10.Checked faça  tipo := 'S' 
+      se  RadioButton17.Checked
+      faça  inicio
+           AuxTexto := 'update vixturma set tipo='+#39+tipo+#39+',peso1='+GrauComPontoStrToFloatEdit18 ,2+
+              ',peso2='+GrauComPontoStrToFloatEdit19 ,2+',peso3='+GrauComPontoStrToFloatEdit20 ,2+
+              ',peso4='+GrauComPontoStrToFloatEdit21 ,2+',peso5='+GrauComPontoStrToFloatEdit22 ,2+
+              ',peso6='+GrauComPontoStrToFloatEdit23 ,2+',peso7='+GrauComPontoStrToFloatEdit24 ,2+
+              ',peso8='+GrauComPontoStrToFloatEdit25 ,2+',peso9='+GrauComPontoStrToFloatEdit26 ,2+
+              ' where nrturma='+ ComboBoxTurAps+
+              ' and nrdisc='+IntToStrNrdisc+' and bimestre='+IntToStrBim+
+              ' and nrprova=1' 
+  .SQL.AddAuxTexto  
+           AuxTexto := 'update vixturma set tipo='+#39+tipo+#39+',peso1='+GrauComPontoStrToFloatEdit27 ,2+
+              ',peso2='+GrauComPontoStrToFloatEdit28 ,2+',peso3='+GrauComPontoStrToFloatEdit29 ,2+
+              ',peso4='+GrauComPontoStrToFloatEdit30 ,2+',peso5='+GrauComPontoStrToFloatEdit31 ,2+
+              ',peso6='+GrauComPontoStrToFloatEdit32 ,2+',peso7='+GrauComPontoStrToFloatEdit33 ,2+
+              ',peso8='+GrauComPontoStrToFloatEdit34 ,2+',peso9='+GrauComPontoStrToFloatEdit35 ,2+
+              ' where nrturma='+ ComboBoxTurAps+
+              ' and nrdisc='+IntToStrNrdisc+' and bimestre='+IntToStrBim+
+              ' and nrprova=2' 
+  .SQL.AddAuxTexto  
+           end
+      senao  inicio
+           AuxTexto := 'update vixturma set tipo='+#39+tipo+#39+',peso1='+GrauComPontoStrToFloatEdit18 ,2+
+              ',peso2='+GrauComPontoStrToFloatEdit19 ,2+',peso3='+GrauComPontoStrToFloatEdit20 ,2+
+              ',peso4='+GrauComPontoStrToFloatEdit21 ,2+',peso5='+GrauComPontoStrToFloatEdit22 ,2+
+              ',peso6='+GrauComPontoStrToFloatEdit23 ,2+',peso7='+GrauComPontoStrToFloatEdit24 ,2+
+              ',peso8='+GrauComPontoStrToFloatEdit25 ,2+',peso9='+GrauComPontoStrToFloatEdit26 ,2+
+              ' where nrturing='+ ComboBoxTurLEMAps+
+              ' and nrdisc='+IntToStrNrDisc+' and bimestre='+IntToStrBim+
+              ' and nrprova=1' 
+  .SQL.AddAuxTexto  
+           AuxTexto := 'update vixturma set tipo='+#39+tipo+#39+',peso1='+GrauComPontoStrToFloatEdit27 ,2+
+              ',peso2='+GrauComPontoStrToFloatEdit28 ,2+',peso3='+GrauComPontoStrToFloatEdit29 ,2+
+              ',peso4='+GrauComPontoStrToFloatEdit30 ,2+',peso5='+GrauComPontoStrToFloatEdit31 ,2+
+              ',peso6='+GrauComPontoStrToFloatEdit32 ,2+',peso7='+GrauComPontoStrToFloatEdit33 ,2+
+              ',peso8='+GrauComPontoStrToFloatEdit34 ,2+',peso9='+GrauComPontoStrToFloatEdit35 ,2+
+              ' where nrturing='+ ComboBoxTurLEMAps+
+              ' and nrdisc='+IntToStrNrDisc+' and bimestre='+IntToStrBim+
+              ' and nrprova=2' 
+  .SQL.AddAuxTexto  
+           fim
+      //
+      LinAtual := 0 
+      ProgressBar5.Visible := True  ProgressBar5.Repaint  ProgressBar5.Position := 0 
+      Label56.Visible := True  Label56.Caption := 'Aguarde! Gravando AP...'  Label56.Repaint 
+      NumAlu := StringGrid5.RowCount 
+      se  NumAlu>0
+      faça  UnidProgress := 100/NumAlu  senao  UnidProgress := 100 
+      ValProgress := 0 
+      while LinAtual<=StringGrid5.RowCount-1 do
+      inicio
+         ValProgress := ValProgress + UnidProgress 
+         ProgressBar5.Position := InteiroValProgress
+         AuxNro := StringGrid5.Cells[1, LinAtual] 
+         QryPesAlu.First  QryMatric.First 
+         se  QryPesAlu.Locate'NUMERO',AuxNro,[loCaseInsensitive]
+         faça  inicio
+
+              se  QryMatric.Locate'NRPESS NRANO',
+                     VarArrayOf[QryPesAlu.FieldByName'NR'.AsInteger,
+                     AuxNrAno],[loCaseInsensitive]
+              faça  inicio
+                   NrMat   := QryMatric.FieldByName'nrmat'.AsInteger 
+                   nrserie := QryMatric.FieldByName'nrserie'.AsInteger 
+                   // busca base
+                   QryBases.First 
+                   se   not QryBases.Locate'NRANO NRSERIE NRDISC',
+                       VarArrayOf[AuxNrAno,nrserie,
+                       Nrdisc],[loCaseInsensitive]
+                   faça  ShowMessage'ERRO! A Base não possui esta disciplina'+#13+'para o aluno '+
+                            .FieldByName'NUMERO'.AsString+'!'
+                   senao  inicio
+                        nrbase := QryBases.FieldByName'nrbase'.AsInteger 
+                        // AP coluna 21
+              
+                        delete from vis where nrbase='+IntToStrNrBase+' and bimestre='+IntToStrBim+
+                           ' and nrmat='+IntToStrnrmat+' and nrprova=1'     // AP
+                         
+                        se  StringGrid5.Cells[21, LinAtual]<>''
+                        faça  inicio
+                             //
+                             AuxTexto := 'insert into vis nrmat,nrbase,bimestre,nrprova,vi1,vi2,vi3,vi4,vi5,'+
+                                'vi6,vi7,vi8,vi9,bonus values '+IntToStrnrmat+','+
+                                IntToStrnrbase+','+IntToStrBim+',1,'              // nrprova
+                             for i := 2 to 10 do
+                             inicio
+                                se  TrimStringGrid5.Cells[i, LinAtual]<>''
+                                faça  AuxTexto := AuxTexto + GrauComPontoStrToFloatStringGrid5.Cells[i, LinAtual],1+','
+                                senao  AuxTexto := AuxTexto + 'null,' 
+                             fim
+                             // bonus
+                             se  StringGrid5.Cells[20, LinAtual]<>''
+                             faça  AuxTexto := AuxTexto + GrauComPontoStrToFloatStringGrid5.Cells[20, LinAtual],1+''
+                             senao  AuxTexto := AuxTexto + 'null' 
+                    .SQL.Add AuxTexto  
+                             fim
+                        // APR coluna 22
+              
+                        delete from vis where nrbase='+IntToStrNrBase+' and bimestre='+IntToStrBim+
+                           ' and nrmat='+IntToStrnrmat+' and nrprova=2'     // APR
+                         
+                        se  StringGrid5.Cells[22, LinAtual]<>''
+                        faça  inicio
+                             //
+                             AuxTexto := 'insert into vis nrmat,nrbase,bimestre,nrprova,vi1,vi2,vi3,vi4,vi5,'+
+                                'vi6,vi7,vi8,vi9 values '+IntToStrnrmat+','+
+                                IntToStrnrbase+','+IntToStrBim+',2,'              // nrprova
+                             for i := 11 to 19 do
+                             inicio
+                                se  TrimStringGrid5.Cells[i, LinAtual]<>''
+                                faça  AuxTexto := AuxTexto + GrauComPontoStrToFloatStringGrid5.Cells[i, LinAtual],1
+                                senao  AuxTexto := AuxTexto + 'null' 
+                                se  i<19 faça  AuxTexto := AuxTexto + ',' senao  AuxTexto := AuxTexto + '' 
+                             fim
+                    .SQL.Add AuxTexto  
+                             fim
+                        fim
+                   end
+              senao  ShowMessage'Aluno nº '+AuxNro+' não matriculado no ano selecionado'
+              end
+         senao  ShowMessage'Erro na Pesquisa do Aluno nº '+AuxNro
+         IncLinAtual
+      fim
+      //
+      ProgressBar5.Visible := True  ProgressBar5.Repaint 
+      ProgressBar5.Position := 0  LinAtual := 0 
+      Label56.Caption := 'Aguarde! Gravando APR...'  Label56.Repaint 
+      NumAlu := StringGrid5.RowCount 
+      se  NumAlu>0
+      faça  UnidProgress := 100/NumAlu  senao  UnidProgress := 100 
+      ValProgress := 0  ProgressBar5.Position := 1 
+      // ap E APR
+      AuxNrTpAval1 := -1  AuxNrTpAval2 := -1 
+      .close  . 
+      select * from tipoaval where nrano='+IntToStrAuxNrAno+
+         ' and sigla='+#39+'AP'+#39
+      
+      se  not .Eof faça  AuxNrTpAval1 := .FieldByName'NRTPAVAL'.AsInteger 
+      .close  . 
+      select * from tipoaval where nrano='+IntToStrAuxNrAno+
+         ' and sigla='+#39+'APR'+#39
+      
+      se  not .Eof faça  AuxNrTpAval2 := .FieldByName'NRTPAVAL'.AsInteger 
+      //
+      QryNotas.Close  QryNotas. 
+      QryNotasselect * from notas'         // sempre notas, não notas2008  cuidado
+      QryNotas 
+      //
+      while LinAtual<=StringGrid5.RowCount-1 do
+      inicio
+         ValProgress := ValProgress + UnidProgress 
+         ProgressBar5.Position := InteiroValProgress
+         //
+         AuxNro := StringGrid5.Cells[1, LinAtual] 
+         QryPesAlu.First  QryMatric.First 
+         se  QryPesAlu.Locate'numero',AuxNro,[loCaseInsensitive]
+         faça  inicio
+              se  QryMatric.Locate'nrpess nrano',
+                     VarArrayOf[QryPesAlu.FieldByName'nr'.AsInteger,
+                     AuxNrAno],[loCaseInsensitive]
+              faça  inicio
+                   {PESQUISA A BASE CURRICULAR}
+                   QryBases.First 
+                   se   not QryBases.Locate'nrano nrserie nrdisc',
+                          VarArrayOf[AuxNrAno,
+                          QryMatric.FieldByName'nrserie'.AsInteger,nrdisc],
+                          [loCaseInsensitive]
+                   faça  ShowMessage'ERRO! A Base não possui esta disciplina '+#13+
+                                      'para o Ano/Série no ano letivo! Aluno nº '+AuxNro
+                   senao  inicio
+                        nrbase := QryBases.FieldByName'nrbase'.AsInteger 
+                        // AP
+              
+                        delete from notas where nrbase='+QryBases.FieldByName'nrbase'.AsString+
+                           ' and nrtpaval='+IntToStrAuxNrTpAval1+' and bimestre='+IntToStrBim+' and nrmat='+
+                           QryMatric.FieldByName'nrmat'.AsString
+                         
+                        //
+                        se  StringGrid5.Cells[21, LinAtual]<>''
+                        faça  inicio
+                   
+                             insert into notas NRMAT,nrbase,NRTPAVAL,BIMESTRE,GRAU'
+                                 VALUES '+QryMatric.FieldByName'NRMAT'.AsString+','+
+                                QryBases.FieldByName'nrbase'.AsString+','+IntToStrAuxNrTpAval1+','+
+                                IntToStrBim+','+GrauComPontoStrToFloatStringGrid5.Cells[21, LinAtual],1+''
+                              
+                             fim
+                        // APR
+              
+                        delete from notas where nrbase='+QryBases.FieldByName'nrbase'.AsString+
+                           ' and nrtpaval='+IntToStrAuxNrTpAval2+' and bimestre='+IntToStrBim+' and nrmat='+
+                           QryMatric.FieldByName'nrmat'.AsString
+                         
+                        //
+                        se  StringGrid5.Cells[22, LinAtual]<>''
+                        faça  inicio
+                   
+                             insert into notas NRMAT,nrbase,NRTPAVAL,BIMESTRE,GRAU'
+                              VALUES '+QryMatric.FieldByName'NRMAT'.AsString+','+
+                                QryBases.FieldByName'nrbase'.AsString+','+IntToStrAuxNrTpAval2+','+
+                                IntToStrBim+','+GrauComPontoStrToFloatStringGrid5.Cells[22, LinAtual],1+''
+                              
+                             fim
+                        fim
+                   end
+              senao  ShowMessage'Aluno nº '+AuxNro+' não matriculado no ano selecionado'
+              end
+         senao  ShowMessage'Erro na Pesquisa do Aluno nº '+AuxNro
+         IncLinAtual
+      fim
+      ProgressBar5.Position := 100 
+      //
+      ShowMessage'Atualização das Graus Concluída!'
+      ProgressBar5.Position := 0 
+      ProgressBar5.Visible := False 
+      Label56.Visible := False 
+   fim
+fim
+
+  TFGrausProf.PrintAps 
+inicio
+   with DM do
+   inicio
+       .First 
+      Application.CreateFormTFRelAps, FRelAps
+      FRelAps.QRLabelCab.Caption := FGrausProf.MaiusculaFGrausProf.ListBox1.Items[8]
+      FRelAps.QRLabel5.caption := 'Relação de Avaliações Parciais - '+AuxDescrAno+' - '+FGrausProf. ComboBoxDiscAps  
+      FRelAps.QRLabel11.caption := 'Número de Alunos: '+IntToStr .RecordCount
+      se  FGrausProf.ListBox1.Items[7]='CMB'
+      faça  inicio
+           FRelAps.QRLabel20.caption := ''  FRelAps.QRLabel6.caption := '' 
+           FRelAps.QRLabelPeso1.caption  := '' 
+           FRelAps.QRLabelPeso2.caption  := '' 
+           FRelAps.QRLabelPeso3.caption  := '' 
+           FRelAps.QRLabelPeso4.caption  := '' 
+           FRelAps.QRLabelPeso5.caption  := '' 
+           FRelAps.QRLabelPeso6.caption  := '' 
+           FRelAps.QRLabelPeso7.caption  := '' 
+           FRelAps.QRLabelPeso8.caption  := '' 
+           FRelAps.QRLabelPeso9.caption  := '' 
+           FRelAps.QRLabelPeso10.caption := '' 
+           FRelAps.QRLabelPeso11.caption := '' 
+           FRelAps.QRLabelPeso12.caption := '' 
+           FRelAps.QRLabelPeso13.caption := '' 
+           FRelAps.QRLabelPeso14.caption := '' 
+           FRelAps.QRLabelPeso15.caption := '' 
+           FRelAps.QRLabelPeso16.caption := '' 
+           FRelAps.QRLabelPeso17.caption := '' 
+           FRelAps.QRLabelPeso18.caption := '' 
+           end
+      senao  inicio
+           FRelAps.QRLabel20.caption := 'Cálculo por Médias' 
+           FRelAps.QRLabelPeso1.caption  := Edit18  
+           FRelAps.QRLabelPeso2.caption  := Edit19  
+           FRelAps.QRLabelPeso3.caption  := Edit20  
+           FRelAps.QRLabelPeso4.caption  := Edit21  
+           FRelAps.QRLabelPeso5.caption  := Edit22  
+           FRelAps.QRLabelPeso6.caption  := Edit23  
+           FRelAps.QRLabelPeso7.caption  := Edit24  
+           FRelAps.QRLabelPeso8.caption  := Edit25  
+           FRelAps.QRLabelPeso9.caption  := Edit26  
+           FRelAps.QRLabelPeso10.caption := Edit27  
+           FRelAps.QRLabelPeso11.caption := Edit28  
+           FRelAps.QRLabelPeso12.caption := Edit29  
+           FRelAps.QRLabelPeso13.caption := Edit30  
+           FRelAps.QRLabelPeso14.caption := Edit31  
+           FRelAps.QRLabelPeso15.caption := Edit32  
+           FRelAps.QRLabelPeso16.caption := Edit33  
+           FRelAps.QRLabelPeso17.caption := Edit34  
+           FRelAps.QRLabelPeso18.caption := Edit35  
+           fim
+      //
+      FRelAps.QRLabel14.caption := '' 
+      se  FGrausProf. ComboBoxSerAps <>''
+      faça  inicio
+           se  FRelAps.QRLabel14.caption<>''
+           faça  FRelAps.QRLabel14.caption := FRelAps.QRLabel14.caption+' - ' 
+           FRelAps.QRLabel14.caption := FRelAps.QRLabel14.caption +
+              FGrausProf. ComboBoxSerAps +' Ano' 
+           fim
+      se  FGrausProf. ComboBoxTurAps <>''
+      faça  inicio
+           se  FRelAps.QRLabel14.caption<>''
+           faça  FRelAps.QRLabel14.caption := FRelAps.QRLabel14.caption+' - ' 
+           FRelAps.QRLabel14.caption := FRelAps.QRLabel14.caption +
+              'Turma '+FGrausProf. ComboBoxTurAps  
+           fim
+      se  FGrausProf. ComboBoxNivAps <>''
+      faça  inicio
+           se  FRelAps.QRLabel14.caption<>''
+           faça  FRelAps.QRLabel14.caption := FRelAps.QRLabel14.caption+' - ' 
+           FRelAps.QRLabel14.caption := FRelAps.QRLabel14.caption +
+              FGrausProf. ComboBoxNivAps  
+           fim
+
+      se  FGrausProf. ComboBoxTurLEMAps <>''
+      faça  inicio
+           se  FRelAps.QRLabel14.caption<>''
+           faça  FRelAps.QRLabel14.caption := FRelAps.QRLabel14.caption+' - ' 
+           FRelAps.QRLabel14.caption := FRelAps.QRLabel14.caption +
+              FGrausProf. ComboBoxTurLEMAps  
+           fim
+      se  FGrausProf.ComboBoxBimAps <>''
+      faça  inicio
+           se  FRelAps.QRLabel14.caption<>''
+           faça  FRelAps.QRLabel14.caption := FRelAps.QRLabel14.caption+' - ' 
+           se  AuxNrAno>=47
+           faça  FRelAps.QRLabel14.caption := FRelAps.QRLabel14.caption +
+                   FGrausProf.ComboBoxBimAps +' Trimestre'
+           senao  FRelAps.QRLabel14.caption := FRelAps.QRLabel14.caption +
+                   FGrausProf.ComboBoxBimAps +' Bimestre' 
+           fim
+      FRelAps.QRRelAps.preview 
+      FRelAps.Free 
+   fim
+fim
+
+
+  TFGrausProf.LoadEntrada   {usa o GRDGraus}
+inicio
+   with DM do
+   inicio
+      LoadSeries 
+      // limpa gridf
+      LinAtual := 0 
+      while LinAtual<StringGrid1.RowCount do
+      inicio
+         StringGrid1.Cells[0, LinAtual] := '' 
+         StringGrid1.Cells[1, LinAtual] := '' 
+         StringGrid1.Cells[2, LinAtual] := '' 
+         StringGrid1.Cells[3, LinAtual] := '' 
+         IncLinAtual
+      fim
+      //
+      se  RadioButtonSerEnt.Checked and  ComboBoxTurmaEnt <>'' or
+         RadioButtonLEMEnt.Checked and  ComboBoxTurIngEnt <>''
+      faça  inicio
+           se   ComboBoxDiscEnt <>'' and  ComboBoxProvaEnt <>''
+           faça  inicio
+                se  trimComboBoxBimestreEnt ='' and  ComboBoxProvaEnt ='PR'// CUIDADO !!!!!!!
+                faça  inicio
+                      PR.SQL.LoadFromFileDirSql+'\GrdMatricPR.txt'
+                      PRand float8bol.nf>0'  // m.situac=+#39+'PR'+#39+
+                      PRand m.nrano='+IntToStrAuxNrAno
+                     se   ComboBoxSerieEnt <>''
+                     faça   PRand m.nrserie='+ ComboBoxSerieEnt
+                     se   ComboBoxTurmaEnt <>''
+                     faça   PRand m.nrturma='+ ComboBoxTurmaEnt
+                     se   ComboBoxNivIngEnt <>''
+                     faça   PRand m.nrniv='+ ComboBoxNivIngEnt
+                     //se   ComboBoxTurIngEnt <>''
+                     //faça   PRand m.nrturing='+ ComboBoxTurIngEnt
+                     se   ComboBoxTurIngEnt <>''
+                     faça  inicio
+                          se  ListBox1.Items[7]='CMS' and AuxNrAno>=41 and
+                              ComboBoxNivIngEnt ='LEM3ANO'   // TESTE CMS 3o ANO 2010
+                          faça  inicio
+                               se  Copy ComboBoxTurIngEnt ,1,3='ING'
+                               faça   PRand m.nrturing='+ ComboBoxTurIngEnt
+                               se  Copy ComboBoxTurIngEnt ,1,3='ESP'
+                               faça   PRand m.nrturing2='+ ComboBoxTurIngEnt
+                               end
+                          senao   PRand m.nrturing='+ ComboBoxTurIngEnt
+                          fim
+                     se   ComboBoxDiscEnt <>''
+                     faça   PRand b.nrdisc='+ ComboBoxDiscEnt
+                     se  ListBox1.Items[7]='CMM_EAD'
+                     faça   PRorder by p.nomeguerra'
+                     senao   PRorder by int4a.numero'
+                      PR 
+                     Statusbar3.Panels[0]  := 'Número de Alunos: '+IntToStr PR.RecordCount
+                     {vai ficar com o Qry....RecordCount!?}
+                     StringGrid1.RowCount :=  PR.RecordCount 
+                      PR.First 
+                     LinAtual := 0 
+                     se   PR.RecordCount=0
+                     faça  inicio
+                          StringGrid1.Cells[0, LinAtual] := ''  StringGrid1.Cells[1, LinAtual] := '' 
+                          StringGrid1.Cells[2, LinAtual] := ''  StringGrid1.Cells[3, LinAtual] := '' 
+                          end
+                     senao  while not DM. PR.Eof do
+                          inicio
+                             StringGrid1.Cells[0, LinAtual] :=  PR.FieldByName'nome'.AsString 
+                             StringGrid1.Cells[1, LinAtual] :=  PR.FieldByName'nomeguerra'.AsString 
+                             StringGrid1.Cells[2, LinAtual] :=  PR.FieldByName'numero'.AsString 
+                             StringGrid1.Cells[3, LinAtual] := '' 
+                              PR.Next  LinAtual := LinAtual + 1 
+                          fim
+                     end
+                senao  se  ComboBoxBimestreEnt ='1º' or ComboBoxBimestreEnt ='2º' or
+                    ComboBoxBimestreEnt ='3º'  and    // PROVA DE RECUPERAÇÃO FINAL E CONSELHO
+                     ComboBoxProvaEnt ='APR'
+                    faça  inicio
+                          .SQL.LoadFromFileDirSql+'\GrdMatric.txt'
+                          and a.nrano='+IntToStrAuxNrAno
+                         //
+                         se  AuxNrAno>=48 // trimestral - ap
+                         faça  inicio
+                              se  ListBox1.Items[7]='CMRJ' or ListBox1.Items[7]='CMB'  or
+                                 ListBox1.Items[7]='CMR'  or ListBox1.Items[7]='CMF'  or
+                                 ListBox1.Items[7]='CMPA' or ListBox1.Items[7]='CMJF' or
+                                 ListBox1.Items[7]='CMBEL'
+                              faça    and  a.nrmat in select v.nrmat from vis v, bases j '+
+                                      ' where v.nrmat=a.nrmat and v.nrbase=j.nrbase and v.bimestre='+ComboBoxBimestreEnt [1]+
+                                      ' and j.nrdisc='+ ComboBoxDiscEnt+
+                                      ' and v.nrprova=1 '+ //   na ap
+                                      ' and  v.vi1>=0 and v.vi1<4.95 or v.vi2>=0 and v.vi2<4.95 '+
+                                      ' or v.vi3>=0 and v.vi3<4.95 or v.vi4>=0 and v.vi4<4.95 '+
+                                      ' or v.vi5>=0 and v.vi5<4.95 or v.vi6>=0 and v.vi6<4.95 '+
+                                      ' or v.vi7>=0 and v.vi7<4.95 or v.vi8>=0 and v.vi8<4.95 '+
+                                      ' or v.vi9>=0 and v.vi9<4.95   '+
+                                      ' or '+
+                                      ' a.nrmat in select x.nrmat from ajustaapr x where x.nrmat=a.nrmat and '+
+                                      '   x.nrbimestre='+ComboBoxBimestreEnt [1]+' and x.nrbase in select z.nrbase from bases z '+
+                                      '    where z.nrano='+IntToStrAuxNrAno+' and z.nrdisc='+ ComboBoxDiscEnt+
+                                      '     '+
+                                      '  '
+                              senao    and  a.nrmat in select v.nrmat from vis v, bases j '+
+                                      ' where v.nrmat=a.nrmat and v.nrbase=j.nrbase and v.bimestre='+ComboBoxBimestreEnt [1]+
+                                      ' and j.nrdisc='+ ComboBoxDiscEnt+
+                                      ' and v.nrprova=1 '+ //   na ap
+                                      ' and  v.vi1>=0 and v.vi1<5.45 or v.vi2>=0 and v.vi2<5.45 '+
+                                      ' or v.vi3>=0 and v.vi3<5.45 or v.vi4>=0 and v.vi4<5.45 '+
+                                      ' or v.vi5>=0 and v.vi5<5.45 or v.vi6>=0 and v.vi6<5.45 '+
+                                      ' or v.vi7>=0 and v.vi7<5.45 or v.vi8>=0 and v.vi8<5.45 '+
+                                      ' or v.vi9>=0 and v.vi9<5.45   '+
+                                      ' or '+
+                                      ' a.nrmat in select x.nrmat from ajustaapr x where x.nrmat=a.nrmat and '+
+                                      '   x.nrbimestre='+ComboBoxBimestreEnt [1]+' and x.nrbase in select z.nrbase from bases z '+
+                                      '    where z.nrano='+IntToStrAuxNrAno+' and z.nrdisc='+ ComboBoxDiscEnt+
+                                      '     '+
+                                      '  '
+                              end
+                         senao 
+
+                         se  AuxNrAno=47 // trimestral - ap
+                         faça  inicio
+                              se  ListBox1.Items[7]='CMRJ' or ListBox1.Items[7]='CMB'  or
+                                 ListBox1.Items[7]='CMR'  or ListBox1.Items[7]='CMF'  or
+                                 ListBox1.Items[7]='CMPA' or ListBox1.Items[7]='CMJF' or
+                                 ListBox1.Items[7]='CMBEL'
+                              faça    and  a.nrmat in select v.nrmat from vis v, bases j '+
+                                      ' where v.nrmat=a.nrmat and v.nrbase=j.nrbase and v.bimestre='+ComboBoxBimestreEnt [1]+
+                                      ' and j.nrdisc='+ ComboBoxDiscEnt+
+                                      ' and v.nrprova=1 '+ //   na ap
+                                      ' and   v.vi1+v.vi2/2>=0 and v.vi1+v.vi2/2<4.95  '+
+                                      ' or v.vi1 is null and v.vi2>=0 and v.vi2<4.95 '+
+                                      ' or v.vi2 is null and v.vi1>=0 and v.vi1<4.95 '+
+                                      ' or v.vi3>=0 and v.vi3<4.95 or v.vi4>=0 and v.vi4<4.95 '+
+                                      ' or v.vi5>=0 and v.vi5<4.95 or v.vi6>=0 and v.vi6<4.95 '+
+                                      ' or v.vi7>=0 and v.vi7<4.95 or v.vi8>=0 and v.vi8<4.95 '+
+                                      ' or v.vi9>=0 and v.vi9<4.95   '+
+                                      ' or '+
+                                      ' a.nrmat in select x.nrmat from ajustaapr x where x.nrmat=a.nrmat and '+
+                                      '   x.nrbimestre='+ComboBoxBimestreEnt [1]+' and x.nrbase in select z.nrbase from bases z '+
+                                      '    where z.nrano='+IntToStrAuxNrAno+' and z.nrdisc='+ ComboBoxDiscEnt+
+                                      '     '+
+                                      '  '
+                              senao    and  a.nrmat in select v.nrmat from vis v, bases j '+
+                                      ' where v.nrmat=a.nrmat and v.nrbase=j.nrbase and v.bimestre='+ComboBoxBimestreEnt [1]+
+                                      ' and j.nrdisc='+ ComboBoxDiscEnt+
+                                      ' and v.nrprova=1 '+ //   na ap
+                                      ' and   v.vi1+v.vi2/2>=0 and v.vi1+v.vi2/2<4.95  '+
+                                      ' or v.vi1 is null and v.vi2>=0 and v.vi2<4.95 '+
+                                      ' or v.vi2 is null and v.vi1>=0 and v.vi1<4.95 '+
+                                      ' or v.vi3>=0 and v.vi3<5.45 or v.vi4>=0 and v.vi4<5.45 '+
+                                      ' or v.vi5>=0 and v.vi5<5.45 or v.vi6>=0 and v.vi6<5.45 '+
+                                      ' or v.vi7>=0 and v.vi7<5.45 or v.vi8>=0 and v.vi8<5.45 '+
+                                      ' or v.vi9>=0 and v.vi9<5.45   '+
+                                      ' or '+
+                                      ' a.nrmat in select x.nrmat from ajustaapr x where x.nrmat=a.nrmat and '+
+                                      '   x.nrbimestre='+ComboBoxBimestreEnt [1]+' and x.nrbase in select z.nrbase from bases z '+
+                                      '    where z.nrano='+IntToStrAuxNrAno+' and z.nrdisc='+ ComboBoxDiscEnt+
+                                      '     '+
+                                      '  '
+                              fim
+                         se   ComboBoxSerieEnt <>''
+                         faça   and a.nrserie='+ ComboBoxSerieEnt
+                         se   ComboBoxTurmaEnt <>''
+                         faça   and a.nrturma='+ ComboBoxTurmaEnt
+                         se   ComboBoxNivIngEnt <>''
+                         faça   and a.nrniv='+ ComboBoxNivIngEnt
+                         //se   ComboBoxTurIngEnt <>''
+                         //faça   PRand m.nrturing='+ ComboBoxTurIngEnt
+                         se   ComboBoxTurIngEnt <>''
+                         faça  inicio
+                              se  ListBox1.Items[7]='CMS' and AuxNrAno>=41 and
+                                   ComboBoxNivIngEnt ='LEM3ANO'   // TESTE CMS 3o ANO 2010
+                               faça  inicio
+                                    se  Copy ComboBoxTurIngEnt ,1,3='ING'
+                                    faça   and a.nrturing='+ ComboBoxTurIngEnt
+                                    se  Copy ComboBoxTurIngEnt ,1,3='ESP'
+                                    faça   and a.nrturing2='+ ComboBoxTurIngEnt
+                                    end
+                               senao   and a.nrturing='+ ComboBoxTurIngEnt
+                               fim
+                         //
+                         //se   ComboBoxDiscEnt <>''
+                         //faça   and b.nrdisc='+ ComboBoxDiscEnt
+                         se  ListBox1.Items[7]='CMM_EAD'
+                         faça   order by b.nomeguerra'
+                         senao   order by int4c.numero'
+                           
+                         Statusbar3.Panels[0]  := 'Número de Alunos: '+IntToStr .RecordCount
+                         {vai ficar com o Qry....RecordCount!?}
+                         StringGrid1.RowCount :=  .RecordCount 
+                          .First 
+                         LinAtual := 0 
+                         se   .RecordCount=0
+                         faça  inicio
+                              StringGrid1.Cells[0, LinAtual] := ''  StringGrid1.Cells[1, LinAtual] := '' 
+                              StringGrid1.Cells[2, LinAtual] := ''  StringGrid1.Cells[3, LinAtual] := '' 
+                              end
+                         senao  inicio
+                              se   ComboBoxProvaEnt ='APR' // and ListBox1.Items[7]='CMB'       //  apr.... np e ap em baixo
+                              faça  BitBtn5.Enabled := true
+                              senao  BitBtn5.Enabled := false 
+                              while not DM. .Eof do
+                              inicio
+                                 StringGrid1.Cells[0, LinAtual] :=  .FieldByName'nome'.AsString 
+                                 StringGrid1.Cells[1, LinAtual] :=  .FieldByName'nomeguerra'.AsString 
+                                 StringGrid1.Cells[2, LinAtual] :=  .FieldByName'numero'.AsString 
+                                 StringGrid1.Cells[3, LinAtual] := '' 
+                                  .Next  LinAtual := LinAtual + 1 
+                              fim
+                              end
+                          end
+                    senao  inicio      // ap e np
+                          .SQL.LoadFromFileDirSql+'\GrdMatric.txt'
+                          and a.situac <> '+#39+'Inativo'+#39
+                         se  not CheckBox1.Checked
+                         faça   and a.situac not like '+#39+'Deslig%'+#39+
+                            ' and a.situac<>'+#39+'Aprovado AE'+#39+' and a.situac<>'+#39+'Reprovado TRC'+
+                            #39+' and a.situac<>'+#39+'Reprovado TRF'+#39
+                          and a.nrano='+IntToStrAuxNrAno
+                         se   ComboBoxSerieEnt <>''
+                         faça   and a.nrserie='+ ComboBoxSerieEnt
+                         se   ComboBoxTurmaEnt <>''
+                         faça   and a.nrturma='+ ComboBoxTurmaEnt
+                         se   ComboBoxNivIngEnt <>''
+                         faça   and a.nrniv='+ ComboBoxNivIngEnt
+                         //
+                         se   ComboBoxTurIngEnt <>''
+                         faça  inicio
+                              se  ListBox1.Items[7]='CMS' and AuxNrAno>=41 and
+                                  ComboBoxNivIngEnt ='LEM3ANO'   // TESTE CMS 3o ANO 2010
+                              faça  inicio
+                                   se  Copy ComboBoxTurIngEnt ,1,3='ING'
+                                   faça   and a.nrturing='+ ComboBoxTurIngEnt
+                                   se  Copy ComboBoxTurIngEnt ,1,3='ESP'
+                                   faça   and a.nrturing2='+ ComboBoxTurIngEnt
+                                   end
+                              senao   and a.nrturing='+ ComboBoxTurIngEnt
+                              fim
+                         se  ListBox1.Items[7]='CMM_EAD'
+                         faça   order by b.nomeguerra'
+                         senao   order by Int4c.numero'
+                         // order by int4c.numero'
+                           
+                         Statusbar3.Panels[0]  := 'Número de Alunos: '+IntToStr .RecordCount
+                         StringGrid1.RowCount :=  .RecordCount 
+                          .First 
+                         LinAtual := 0 
+                         se   .RecordCount=0
+                         faça  inicio
+                              StringGrid1.Cells[0, LinAtual] := ''  StringGrid1.Cells[1, LinAtual] := '' 
+                              StringGrid1.Cells[2, LinAtual] := ''  StringGrid1.Cells[3, LinAtual] := '' 
+                              end
+                         senao  inicio
+                              // apr é em cima
+                              se   ComboBoxProvaEnt ='AP'
+                              faça  BitBtn5.Enabled := true
+                              senao  BitBtn5.Enabled := false 
+                              while not DM. .Eof do
+                              inicio
+                                 StringGrid1.Cells[0, LinAtual] :=  .FieldByName'NOME'.AsString 
+                                 StringGrid1.Cells[1, LinAtual] :=  .FieldByName'NOMEGUERRA'.AsString 
+                                 StringGrid1.Cells[2, LinAtual] :=  .FieldByName'NUMERO'.AsString 
+                                 StringGrid1.Cells[3, LinAtual] := '' 
+                                  .Next  LinAtual := LinAtual + 1 
+                              fim
+                              fim
+                         fim                                       
+                fim
+           fim
+   fim
+fim
+
+  TFGrausProf.LoadConsulta           {usa o GRDNotas}
+inicio
+   LoadSeries 
+   BitBtn9.Caption := ''  BitBtn11.Caption := '' 
+   BitBtn9.Enabled := true 
+   BitBtn2.Enabled := false 
+   //
+   se   ComboBoxProvaCons <>'' and  ComboBoxDiscCons <>'' and
+        ComboBoxSerieCons <>'' or ComboBoxNivIngCons <>''
+   faça  inicio
+        BitBtn2.Enabled := true 
+        se  trimComboBoxBimestreCons =''
+        faça  inicio
+             se   ComboBoxProvaCons ='PR' faça  AuxBim := 5 
+             se   ComboBoxProvaCons ='CC' faça  AuxBim := 6 
+             end
+        senao  AuxBim := StrToIntComboBoxBimestreCons [1]
+        DM.QryGrdNotas.close  DM.QryGrdNotas. 
+        DM.QryGrdNotas.SQL.LoadFromFileDirSql+'\GrdNotas.txt'
+        DM.QryGrdNotasand k.nrano='+IntToStrAuxNrAno
+        DM.QryGrdNotasand a.bimestre='+IntToStrAuxBim
+        DM.QryGrdNotasand a.nrtpaval='+ ComboBoxProvaCons
+        DM.QryGrdNotasand d.nrdisc='+ ComboBoxDiscCons
+        se   ComboBoxSerieCons <>''
+        faça  DM.QryGrdNotasand k.nrserie='+ ComboBoxSerieCons
+        se   ComboBoxTurmaCons <>''
+        faça  DM.QryGrdNotasand k.nrturma='+ ComboBoxTurmaCons
+        se   ComboBoxNivIngCons <>''
+        faça  DM.QryGrdNotasand k.nrniv='+ ComboBoxNivIngCons
+        se   ComboBoxTurIngCons <>''
+        faça  inicio
+             se  ListBox1.Items[7]='CMS' and AuxNrAno>=41 and
+                 ComboBoxNivIngCons ='LEM3ANO'   // TESTE CMS 3o ANO 2010
+             faça  inicio
+                  se  Copy ComboBoxTurIngCons ,1,3='ING'
+                  faça  DM.QryGrdNotasand k.nrturing='+ ComboBoxTurIngCons
+                  se  Copy ComboBoxTurIngCons ,1,3='ESP'
+                  faça  DM.QryGrdNotasand k.nrturing2='+ ComboBoxTurIngCons
+                  end
+             senao  DM.QryGrdNotasand k.nrturing='+ ComboBoxTurIngCons
+             fim
+        //DM.QryGrdNotasand k.nrturing='+ ComboBoxTurIngCons
+        se  trimEdit8 <>'' faça  DM.QryGrdNotasand c.numero='+#39+Edit8 +#39
+        se  trimEdit7 <>''
+        faça  inicio
+             se  RadioButton14.Checked faça  DM.QryGrdNotas and float8a.grau>='+Edit7 +''
+             se  RadioButton15.Checked faça  DM.QryGrdNotas and float8a.grau< '+Edit7 +''
+             fim
+        se  ListBox1.Items[7]='CMM_EAD'
+        faça  DM.QryGrdNotasorder by b.nomeguerra'
+        senao  DM.QryGrdNotasorder by int4c.numero'
+        DM.QryGrdNotas 
+        DBGrid2.Refresh 
+        Statusbar2.Panels[0]  := 'Número de Registros: '+IntToStrDM.QryGrdNotas.RecordCount
+        end
+   senao  DM.QryGrdNotas.Close 
+fim
+
+  TFGrausProf.LoadAbst 
+inicio
+   LoadSeries 
+   DM. .Close 
+   se   ComboBoxProvaAbs <>'' and  ComboBoxDiscAbs <>'' and
+        ComboBoxSerieAbs <>'' or ComboBoxNivIngAbs <>''
+   faça  inicio
+        BitBtn9.Enabled := true 
+        with DM do
+        inicio
+            . 
+            .SQL.LoadFromFileDirSql+'\GrdMatric.txt'
+            and a.nrano='+IntToStrAuxNrAno
+            and a.situac <> '+#39+'Inativo'+#39
+           se  not CheckBox2.Checked
+           faça    and a.situac not like '+#39+'Deslig%'+#39+
+              ' and a.situac<>'+#39+'Aprovado AE'+#39+' and a.situac<>'+#39+'Reprovado TRC'+#39+
+              ' and a.situac<>'+#39+'Reprovado TRF'+#39
+           se   ComboBoxSerieAbs <>''
+           faça   and a.nrserie='+ ComboBoxSerieAbs
+           se   ComboBoxTurmaAbs <>''
+           faça   and a.nrturma='+ ComboBoxTurmaAbs
+           se   ComboBoxNivIngAbs <>''
+           faça   and a.nrniv='+ ComboBoxNivIngAbs
+           //se   ComboBoxTurIngAbs <>''
+           //faça   and a.nrturing='+ ComboBoxTurIngAbs
+           se   ComboBoxTurIngAbs <>''
+           faça  inicio
+                se  ListBox1.Items[7]='CMS' and
+                    ComboBoxNivIngAbs ='LEM3ANO'   // TESTE CMS 3o ANO 2010
+                faça  inicio
+                     se  Copy ComboBoxTurIngAbs ,1,3='ING'
+                     faça   and a.nrturing='+ ComboBoxTurIngAbs
+                     se  Copy ComboBoxTurIngAbs ,1,3='ESP'
+                     faça   and a.nrturing2='+ ComboBoxTurIngAbs
+                     end
+                senao   and a.nrturing='+ ComboBoxTurIngAbs
+                fim
+            //
+            AuxTexto := ' and a.nrmat not in select a1.nrmat from notas a1,'+
+               ' pessoas b1, pess_alu c1, bases d1, tipoaval e1, matriculas k1 '+
+               ' where a1.nrmat=k1.nrmat and k1.nrpess=b1.nr and b1.nr=c1.nr and '+
+               ' a1.nrbase=d1.nrbase and a1.nrtpaval=e1.nrtpaval and k1.nrano= '+
+               IntToStrAuxNrAno+' and a1.nrtpaval='+
+                ComboBoxProvaAbs+' and d1.nrdisc='+
+                ComboBoxDiscAbs
+           se  ComboBoxBimestreAbs =''
+           faça  AuxTexto := AuxTexto +' and a1.bimestre=5'
+           senao  AuxTexto := AuxTexto +' and a1.bimestre='+ComboBoxBimestreAbs [1] 
+           se   ComboBoxSerieAbs <>''
+           faça  AuxTexto := AuxTexto +' and k1.nrserie='+ ComboBoxSerieAbs
+           se   ComboBoxTurmaAbs <>''
+           faça  AuxTexto := AuxTexto +' and k1.nrturma='+ ComboBoxTurmaAbs
+           se   ComboBoxNivIngAbs <>''
+           faça  AuxTexto := AuxTexto +' and k1.nrniv='+ ComboBoxNivIngAbs
+           //se   ComboBoxTurIngAbs <>''
+           //faça  AuxTexto := AuxTexto +' and k1.nrturing='+ ComboBoxTurIngAbs
+           se  ComboBoxTurIngAbs <>''
+           faça  inicio
+                se  ListBox1.Items[7]='CMS' and AuxNrAno>=41 and
+                    ComboBoxNivIngAbs ='LEM3ANO'   // TESTE CMS 3o ANO 2010
+                faça  inicio
+                     se  Copy ComboBoxTurIngAbs ,1,3='ING'
+                     faça  AuxTexto := AuxTexto +' and k1.nrturing='+ ComboBoxTurIngAbs
+                     se  Copy ComboBoxTurIngAbs ,1,3='ESP'
+                     faça  AuxTexto := AuxTexto +' and k1.nrturing2='+ ComboBoxTurIngAbs
+                     end
+                senao  AuxTexto := AuxTexto +' and k1.nrturing='+ ComboBoxTurIngAbs
+                fim
+           AuxTexto := AuxTexto +'' 
+           //
+           se  ComboBoxBimestreAbs =''
+           faça  AuxTexto := AuxTexto + ' and a.nrmat in select bol.nrmat from '+
+                   'boletim bol, bases b where bol.nrmat=a.nrmat and bol.nrbase=b.nrbase and b.nrdisc='+
+                    ComboBoxDiscAbs+' and bol.nf>0 and bol.nf<=4.95 '+
+                   ' and bol.nf is not null' 
+
+           se   ComboBoxProvaAbs ='APR'
+           faça  inicio
+                se  ListBox1.Items[7]='CMRJ' or ListBox1.Items[7]='CMB' or
+                   ListBox1.Items[7]='CMR' or ListBox1.Items[7]='CMF' or
+                   ListBox1.Items[7]='CMPA'
+                faça  AuxTexto := AuxTexto + ' and a.nrmat in select bol.nrmat from boletim bol, bases b '+
+                       ' where bol.nrmat=a.nrmat and bol.nrbase=b.nrbase and b.nrdisc='+
+                        ComboBoxDiscAbs+
+                       ' and bol.ap'+ComboBoxBimestreAbs [1]+'<'+#39+'4.95'+#39+
+                       ' and bol.ap'+ComboBoxBimestreAbs [1]+'<>'+#39+'10.0'+#39''
+                senao  AuxTexto := AuxTexto + ' and a.nrmat in select bol.nrmat from boletim bol, bases b '+
+                       ' where bol.nrmat=a.nrmat and bol.nrbase=b.nrbase and b.nrdisc='+
+                        ComboBoxDiscAbs+
+                       ' and bol.ap'+ComboBoxBimestreAbs [1]+'<='+#39+'5.5'+#39+
+                       ' and bol.ap'+ComboBoxBimestreAbs [1]+'<>'+#39+'10.0'+#39'' 
+                fim
+           //AuxTexto := AuxTexto +'' 
+           // Ajustar aqui erro APR
+
+
+            .SQL.AddAuxTexto
+           se  ListBox1.Items[7]='CMM_EAD'
+           faça   order by b.nomeguerra'
+           senao   order by int4c.numero'
+             
+           DBGrid1.Refresh 
+           Statusbar4.Panels[0]  := '  Número de Alunos: '+IntToStr .RecordCount
+        fim
+   fim
+fim
+
+  TFGrausProf.LoadNotasAula 
+var AuxNrNotaAula:integer 
+inicio
+   LoadSeries 
+   BitBtn9.Enabled := false 
+   with DM do
+   inicio
+      // Notas aula
+      QryGrdNotasAula.Close 
+      QryGrdNotasAula. 
+      QryGrdNotasAula.SQL.LoadFromFileDirSql+'\GrdNotasAula.txt'
+      se  RadioButtonSerNA.Checked
+      faça  inicio
+           QryGrdNotasAula and na.nr_nota_aula in select nt.nr_nota_aula from '+
+              ' notasaulatur nt, turmas t, profxturma p where nt.nrturma=t.nrturma and nt.nrturma=p.nrturma '+
+              ' and p.nrdisc=d.nrdisc and p.nrprof='+IntToStrAuxNrPess+' and p.nrano='+IntToStrAuxNrAno
+           se   ComboBoxSerieNA <>''
+           faça  QryGrdNotasAula and t.nrserie='+ ComboBoxSerieNA
+           se   ComboBoxTurmaNA <>''
+           faça  QryGrdNotasAulaand nt.nrturma='+ ComboBoxTurmaNA
+           se   ComboBoxDiscNA <>''
+           faça  QryGrdNotasAulaand na.nrdisc='+ ComboBoxDiscNA
+           QryGrdNotasAula'
+           end
+      senao  inicio
+           QryGrdNotasAula and na.nr_nota_aula in select nt.nr_nota_aula from '+
+              ' notasaulatur nt, turing t, profxturma p where nt.nrturing=t.nrturma and nt.nrturing=p.nrturing '+
+              ' and p.nrdisc=d.nrdisc and p.nrprof='+IntToStrAuxNrPess+' and p.nrano='+IntToStrAuxNrAno
+           se   ComboBoxNivIngNA <>''
+           faça  QryGrdNotasAula and t.nrniv='+ ComboBoxNivIngNA
+           se   ComboBoxTurIngNA <>''
+           faça  QryGrdNotasAulaand nt.nrturing='+ ComboBoxTurIngNA
+           QryGrdNotasAula'
+           fim
+      se  RadioButton1.Checked
+      faça  QryGrdNotasAula order by na.data, na.descr, na.nomeArquivo'
+      se  RadioButton2.Checked
+      faça  QryGrdNotasAula order by  na.descr, na.data, na.nomeArquivo'
+      se  RadioButton3.Checked
+      faça  QryGrdNotasAula order by na.nomeArquivo, na.data,na.descr'
+      QryGrdNotasAula 
+      AuxNrNotaAula := 0 
+      se  not QryGrdNotasAula.eof
+      faça  inicio
+         //  BitBtn9.Enabled := true 
+           AuxNrNotaAula := QryGrdNotasAulanr_nota_aula.AsInteger 
+           fim
+      DBGrid4.Refresh 
+      Statusbar1.Panels[0]  := '  Número de Notas: '+IntToStrQryGrdNotasAula.RecordCount
+      procurando := true 
+      LoadNotasAulaTurAuxNrNotaAula
+      procurando := false 
+   fim
+fim
+
+  TFGrausProf.LoadNotasAulaTurNrNotaAula:integer
+inicio
+   with DM do
+   inicio
+      // Turmas
+      se  RadioButtonSerNA.Checked
+      faça  inicio DBGrid3.Columns[0].Visible := true   DBGrid3.Columns[1].Visible := false  end
+      senao  inicio DBGrid3.Columns[0].Visible := false  DBGrid3.Columns[1].Visible := true   fim
+      QryGrdNotasAulaTur.Close 
+      QryGrdNotasAulaTur. 
+      QryGrdNotasAulaTur.SQL.LoadFromFileDirSql+'\GrdNotasAulaxTur.txt'
+      QryGrdNotasAulaTur and na.nr_nota_aula='+IntToStrNrNotaAula
+  //    se  RadioButtonSerNA.Checked
+  //    faça  QryGrdNotasAulaTur order by t.descr'
+   //   senao  QryGrdNotasAulaTur order by ti.descr'
+      QryGrdNotasAulaTur 
+      DBGrid3.Refresh 
+   fim
+fim
+
+  TFGrausProf.LoadFicOr 
+inicio
+   with DM do
+   inicio
+      BitBtnIncItemFO.Enabled := false  BitBtnAltFO.Enabled := false  BitBtnExcFO.Enabled := false 
+      // series
+{      QrySerie.close  QrySerie. 
+      QrySerieSelect * from Series where temcmsm='+#39+'S'+#39+' and nrtiposer=2'
+      QrySerieorder by nrserie'
+      QrySerie 
+      // niveis LEM
+       .close   . 
+        Select * from NivIng'
+        order by descr'  
+      //disciplinas
+      Close   
+      SQL.LoadFromFileDirSql+'\GrdDisc.txt'
+      and b.nrano='+IntToStrAuxNrAno
+      se  RadioButtonSerFO.Checked
+      faça  inicio
+           and a.descr not like '+#39+'LEM%'+#39
+           se  ComboBoxSerieFO <>''
+           faça  and b.nrserie='+ ComboBoxSerieFO
+           fim
+      se  RadioButtonLEMFO.Checked
+      faça  inicio
+           and a.descr like '+#39+'LEM%'+#39
+           se   ComboBoxLEMFO <>''
+           faça  inicio
+                se   ComboBoxLEMFO ='ESP'
+                faça  and a.descr like '+#39+'LEM - Espanhol%'+#39
+                senao  se   ComboBoxLEMFO ='ESP1'
+                     faça  and a.descr like '+#39+'LEM - Espanhol - 1ª Série'+#39
+                     senao  se   ComboBoxLEMFO ='ESP2'
+                          faça  and a.descr like '+#39+'LEM - Espanhol - 2ª Série'+#39
+                          senao  se   ComboBoxLEMFO ='ESP3'
+                               faça  and a.descr like '+#39+'LEM - Espanhol - 3ª Série'+#39
+                               senao  se  Copy ComboBoxLEMFO ,1,3='ING'
+                                    faça  and a.descr like '+#39+'LEM - Ing%'+#39+
+                                            ' and a.descr<>'+#39+'LEM - Inglês'+#39
+                                    senao  and a.descr='+#39+'LEM - Inglês'+#39+' and b.nrserie=1'
+                fim
+           fim
+      order by a.descr
+
+
+       .SQL.LoadFromFileDirSql+'\GrdFicOr.txt'
+        and f.nrano='+IntToStrAuxNrAno
+        and f.nrpess='+IntToStrAuxNrPess
+      se   ComboBoxSerieFO <>''
+      faça    and f.nrserie='+ ComboBoxSerieFO
+      se   ComboBoxLEMFO <>''
+      faça    and f.nrniving='+ ComboBoxLEMFO
+      se   ComboBoxDiscFO <>''
+      faça    and f.nrdisc='+ ComboBoxDiscFO
+      se  ComboBoxProvaFO <>''
+      faça  inicio
+           se  AuxNrAno>=47
+           faça  inicio
+                se  ComboBoxProvaFO ='1ª AE' faça    and f.nrtpaval=1'
+                senao  se  ComboBoxProvaFO ='2ª AE' faça    and f.nrtpaval=2'
+                     senao  se  ComboBoxProvaFO ='3ª AE' faça    and f.nrtpaval=3'
+                          senao  se  ComboBoxProvaFO ='PRF' faça    and f.nrtpaval=5'
+                end
+           senao    and f.nrtpaval='+IntToStrComboBoxProvaFO.ItemIndex+1
+           fim
+      se  RadioButtonSerFO.Checked
+      faça  inicio
+             and f.nrniving is null'
+             order by f.nrserie, d.descr, f.nrtpaval'
+           DBGrid6.Columns[0].Visible := true   DBGrid6.Columns[1].Visible := false 
+           end
+      senao  inicio
+             and f.nrserie is null'
+             order by n.descr, d.descr, f.nrtpaval'
+           DBGrid6.Columns[0].Visible := false  DBGrid6.Columns[1].Visible := true 
+           fim
+        
+      DBGrid6.Refresh 
+      Statusbar5.Panels[0]  := 'Número de Registros: '+IntToStr .RecordCount
+      se   .RecordCount>0
+      faça  inicio
+           BitBtnIncItemFO.Enabled := true  BitBtnAltFO.Enabled := true  BitBtnExcFO.Enabled := true 
+           BitBtn9.Enabled := true 
+           fim
+      //
+      procurando := true 
+      LoadItFicOr .fieldbyname'nrficor'.AsInteger
+      procurando := false 
+   fim
+fim
+
+  TFGrausProf.LoadItFicOrNr:integer
+inicio
+   with DM do
+   inicio
+      BitBtnAltItemFO.Enabled := false  BitBtnExcItemFO.Enabled := false 
+      // carrega SQL
+      se   .RecordCount=0 faça  Nr:=0 
+       .Close   . 
+       .SQL.LoadFromFileDirSql+'\GrdItFicOr.txt'
+        and i.nrficor='+IntToStrNr
+        order by i.nritficor'
+        
+      se   .RecordCount>0
+      faça  inicio BitBtnAltItemFO.Enabled := true  BitBtnExcItemFO.Enabled := true  fim
+      Statusbar15.Panels[0]  := ' Número de Registros : '+IntToStr .RecordCount
+   fim
+fim
+
+  TFGrausProf.LoadDiar 
+var i,j:integer 
+inicio
+   LoadSeries 
+   // limpagrid
+   for j := 0 to 71 do StringGrid2.Cells[j, 0] := '' 
+   for LinAtual := 1 to StringGrid2.RowCount-1 do
+      for j := 0 to 71 do StringGrid2.Cells[j, LinAtual] := '.' 
+   StringGrid2.Cells[1,0] :=  '                       Dias Letivos ->' 
+   Statusbar6.Panels[0]  := ''  Edit1  := '' 
+   //
+   BitBtn9.Enabled := false  BitBtn8.Enabled := false 
+   se   ComboBoxDiscDiar <>'' and ComboBoxBimestreDiar <>'' and
+         ComboBoxSerieDiar <>''  and  ComboBoxTurDiar <>''      or
+          ComboBoxNivIngDiar <>'' and  ComboBoxTurIngDiar <>''   or
+          ComboBoxSerieDiar <>''  and CheckBox3.Checked  or
+          ComboBoxNivIngDiar <>'' and CheckBox3.Checked  
+   faça 
+   with DM do
+   inicio
+      BitBtn8.Enabled := true 
+      se  ComboBoxBimestreDiar [1]='P'
+      faça  inicio
+           AuxBim := 9 
+            PR.SQL.LoadFromFileDirSql+'\GrdMatricPR.txt'
+            PRand m.nrano='+IntToStrAuxNrAno
+           se   ComboBoxSerieDiar <>''
+           faça   PRand m.nrserie='+ ComboBoxSerieDiar
+           se   ComboBoxTurDiar <>''
+           faça   PRand m.nrturma='+ ComboBoxTurDiar
+           se   ComboBoxNivIngDiar <>''
+           faça   PRand m.nrniv='+ ComboBoxNivIngDiar
+           //se   ComboBoxTurIngDiar <>''
+           //faça   PRand m.nrturing='+ ComboBoxTurIngDiar
+           se  ComboBoxTurIngDiar <>''
+           faça  inicio
+                se  ListBox1.Items[7]='CMS' and AuxNrAno>=41 and
+                    ComboBoxNivIngDiar ='LEM3ANO'   // TESTE CMS 3o ANO 2010
+                faça  inicio
+                     se  Copy ComboBoxTurIngDiar ,1,3='ING'
+                     faça   PRand a.nrturing='+ ComboBoxTurIngDiar
+                     se  Copy ComboBoxTurIngDiar ,1,3='ESP'
+                     faça   PRand a.nrturing2='+ ComboBoxTurIngDiar
+                     end
+                senao   PRand a.nrturing='+ ComboBoxTurIngDiar
+                fim
+           se   ComboBoxDiscDiar <>''
+           faça   PRand b.nrdisc='+ ComboBoxDiscDiar
+           se  RadioButtonSerDiar.Checked
+           faça   PR and m.nrturma in select distinct x.nrturma '+
+                   'from profxturma x, bases y where  x.nrprof='+IntToStrAuxNrPess+
+                   ' and x.nrano='+IntToStrAuxNrAno+' and x.nrano=y.nrano and x.nrserie=y.nrserie and x.nrdisc=y.nrdisc'
+           senao   PR and m.nrturing in select distinct x.nrturing '+
+                   'from profxturma x, bases y where  x.nrprof='+IntToStrAuxNrPess+
+                   ' and x.nrano='+IntToStrAuxNrAno+' and x.nrano=y.nrano and x.nrdisc=y.nrdisc'
+           se   ComboBoxSerieDiar <>'' and  ComboBoxTurDiar =''
+           faça   PRorder by t.descr, int4a.numero'
+           senao  se   ComboBoxNivIngDiar <>'' and  ComboBoxTurIngDiar =''
+                faça   PRorder by ti.descr, int4a.numero'
+                senao   PRorder by int4a.numero'
+            PR 
+           Statusbar6.Panels[0]  := 'Número de Alunos: '+IntToStr PR.RecordCount
+           StringGrid2.RowCount :=  PR.RecordCount+1  // 1ª linha
+           end
+      senao  inicio
+           AuxBim := StrToIntComboBoxBimestreDiar [1]
+           se  CheckBox3.Checked
+           faça  AuxBim := AuxBim + 4 
+            .close   . 
+            .SQL.LoadFromFileDirSql+'\GrdMatric.txt'
+            and a.situac <> '+#39+'Inativo'+#39
+            and a.situac not like '+#39+'Deslig%'+#39+
+              ' and a.situac<>'+#39+'Aprovado AE'+#39+' and a.situac<>'+#39+'Reprovado TRC'+
+              #39+' and a.situac<>'+#39+'Reprovado TRF'+#39
+            and a.nrano='+IntToStrAuxNrAno
+           se   ComboBoxSerieDiar <>''
+           faça   and a.nrserie='+ ComboBoxSerieDiar
+           se   ComboBoxTurDiar <>''
+           faça   and a.nrturma='+ ComboBoxTurDiar
+           se   ComboBoxNivIngDiar <>''
+           faça   and a.nrniv='+ ComboBoxNivIngDiar
+           //se   ComboBoxTurIngDiar <>''
+           //faça   and a.nrturing='+ ComboBoxTurIngDiar
+           se  ComboBoxTurIngDiar <>''
+           faça  inicio
+                se  ListBox1.Items[7]='CMS' and AuxNrAno>=41 and
+                    ComboBoxNivIngDiar ='LEM3ANO'   // TESTE CMS 3o ANO 2010
+                faça  inicio
+                     se  Copy ComboBoxTurIngDiar ,1,3='ING'
+                     faça   and a.nrturing='+ ComboBoxTurIngDiar
+                     se  Copy ComboBoxTurIngDiar ,1,3='ESP'
+                     faça   and a.nrturing2='+ ComboBoxTurIngDiar
+                     end
+                senao   and a.nrturing='+ ComboBoxTurIngDiar
+                fim
+           se  RadioButtonSerDiar.Checked
+           faça    and a.nrturma in select distinct p.nrturma '+
+                   'from profxturma p, bases b where  p.nrprof='+IntToStrAuxNrPess+
+                   ' and p.nrano='+IntToStrAuxNrAno+' and p.nrano=b.nrano and p.nrserie=b.nrserie and p.nrdisc=b.nrdisc'
+           senao  inicio
+                se  ListBox1.Items[7]='CMS' and AuxNrAno>=41 and
+                    ComboBoxNivIngDiar ='LEM3ANO'   // TESTE CMS 3o ANO 2010
+                faça  inicio
+                     se  Copy ComboBoxTurIngDiar ,1,3='ING'
+                     faça    and a.nrturing in select distinct p.nrturing '+
+                             'from profxturma p, bases b where  p.nrprof='+IntToStrAuxNrPess+
+                             ' and p.nrano='+IntToStrAuxNrAno+' and p.nrano=b.nrano and p.nrdisc=b.nrdisc'
+                     se  Copy ComboBoxTurIngDiar ,1,3='ESP'
+                     faça    and a.nrturing2 in select distinct p.nrturing '+
+                             'from profxturma p, bases b where  p.nrprof='+IntToStrAuxNrPess+
+                             ' and p.nrano='+IntToStrAuxNrAno+' and p.nrano=b.nrano and p.nrdisc=b.nrdisc'
+                     end
+                senao    and a.nrturing in select distinct p.nrturing '+
+                   'from profxturma p, bases b where  p.nrprof='+IntToStrAuxNrPess+
+                   ' and p.nrano='+IntToStrAuxNrAno+' and p.nrano=b.nrano and p.nrdisc=b.nrdisc'
+
+                //  and a.nrturing in select distinct p.nrturing '+
+                //   'from profxturma p, bases b where  p.nrprof='+IntToStrAuxNrPess+
+                //   ' and p.nrano='+IntToStrAuxNrAno+' and p.nrano=b.nrano and p.nrdisc=b.nrdisc'
+
+                fim
+           se  CheckBox3.Checked
+           faça  inicio
+                se  AuxNrAno>=48 // trimestral - ap
+                faça  inicio
+                     se  ListBox1.Items[7]='CMRJ' or ListBox1.Items[7]='CMB'  or
+                        ListBox1.Items[7]='CMR'  or ListBox1.Items[7]='CMF'  or
+                        ListBox1.Items[7]='CMPA' or ListBox1.Items[7]='CMJF' or
+                        ListBox1.Items[7]='CMBEL'
+                     faça    and  a.nrmat in select v.nrmat from vis v, bases j '+
+                             ' where v.nrmat=a.nrmat and v.nrbase=j.nrbase and v.bimestre='+ComboBoxBimestreDiar [1]+
+                             ' and j.nrdisc='+ ComboBoxDiscDiar+
+                             ' and v.nrprova=1 '+ //   na ap
+                             ' and  v.vi1>=0 and v.vi1<4.95 or v.vi2>=0 and v.vi2<4.95 '+
+                             ' or v.vi3>=0 and v.vi3<4.95 or v.vi4>=0 and v.vi4<4.95 '+
+                             ' or v.vi5>=0 and v.vi5<4.95 or v.vi6>=0 and v.vi6<4.95 '+
+                             ' or v.vi7>=0 and v.vi7<4.95 or v.vi8>=0 and v.vi8<4.95 '+
+                             ' or v.vi9>=0 and v.vi9<4.95   '+
+                             ' or '+
+                             ' a.nrmat in select x.nrmat from ajustaapr x where x.nrmat=a.nrmat and '+
+                             '   x.nrbimestre='+ComboBoxBimestreDiar [1]+' and x.nrbase in select z.nrbase from bases z '+
+                             '    where z.nrano='+IntToStrAuxNrAno+' and z.nrdisc='+ ComboBoxDiscDiar+
+                             '     '+
+                             '  '
+                     senao    and  a.nrmat in select v.nrmat from vis v, bases j '+
+                             ' where v.nrmat=a.nrmat and v.nrbase=j.nrbase and v.bimestre='+ComboBoxBimestreDiar [1]+
+                             ' and j.nrdisc='+ ComboBoxDiscDiar+
+                             ' and v.nrprova=1 '+ //   na ap
+                             ' and  v.vi1>=0 and v.vi1<4.95 or v.vi2>=0 and v.vi2<4.95 '+
+                             ' or v.vi3>=0 and v.vi3<4.95 or v.vi4>=0 and v.vi4<4.95 '+
+                             ' or v.vi5>=0 and v.vi5<4.95 or v.vi6>=0 and v.vi6<4.95 '+
+                             ' or v.vi7>=0 and v.vi7<4.95 or v.vi8>=0 and v.vi8<4.95 '+
+                             ' or v.vi9>=0 and v.vi9<4.95   '+
+                             ' or '+
+                             ' a.nrmat in select x.nrmat from ajustaapr x where x.nrmat=a.nrmat and '+
+                             '   x.nrbimestre='+ComboBoxBimestreDiar [1]+' and x.nrbase in select z.nrbase from bases z '+
+                             '    where z.nrano='+IntToStrAuxNrAno+' and z.nrdisc='+ ComboBoxDiscDiar+
+                             '     '+
+                             '  '
+                     end
+                senao 
+                se  AuxNrAno=47 // trimestral - ap
+                faça  inicio
+                     se  ListBox1.Items[7]='CMRJ' or ListBox1.Items[7]='CMB'  or
+                        ListBox1.Items[7]='CMR'  or ListBox1.Items[7]='CMF'  or
+                        ListBox1.Items[7]='CMPA' or ListBox1.Items[7]='CMJF' or
+                        ListBox1.Items[7]='CMBEL'
+                     faça    and  a.nrmat in select v.nrmat from vis v, bases j '+
+                             ' where v.nrmat=a.nrmat and v.nrbase=j.nrbase and v.bimestre='+ComboBoxBimestreDiar [1]+
+                             ' and j.nrdisc='+ ComboBoxDiscDiar+
+                             ' and v.nrprova=1 '+ //   na ap
+                             ' and   v.vi1+v.vi2/2>=0 and v.vi1+v.vi2/2<4.95  '+
+                             ' or v.vi1 is null and v.vi2>=0 and v.vi2<4.95 '+
+                             ' or v.vi2 is null and v.vi1>=0 and v.vi1<4.95 '+
+                             ' or v.vi3>=0 and v.vi3<4.95 or v.vi4>=0 and v.vi4<4.95 '+
+                             ' or v.vi5>=0 and v.vi5<4.95 or v.vi6>=0 and v.vi6<4.95 '+
+                             ' or v.vi7>=0 and v.vi7<4.95 or v.vi8>=0 and v.vi8<4.95 '+
+                             ' or v.vi9>=0 and v.vi9<4.95   '+
+                             ' or '+
+                             ' a.nrmat in select x.nrmat from ajustaapr x where x.nrmat=a.nrmat and '+
+                             '   x.nrbimestre='+ComboBoxBimestreDiar [1]+' and x.nrbase in select z.nrbase from bases z '+
+                             '    where z.nrano='+IntToStrAuxNrAno+' and z.nrdisc='+ ComboBoxDiscDiar+
+                             '     '+
+                             '  '
+                     senao    and  a.nrmat in select v.nrmat from vis v, bases j '+
+                             ' where v.nrmat=a.nrmat and v.nrbase=j.nrbase and v.bimestre='+ComboBoxBimestreDiar [1]+
+                             ' and j.nrdisc='+ ComboBoxDiscDiar+
+                             ' and v.nrprova=1 '+ //   na ap
+                             ' and   v.vi1+v.vi2/2>=0 and v.vi1+v.vi2/2<4.95  '+
+                             ' or v.vi1 is null and v.vi2>=0 and v.vi2<4.95 '+
+                             ' or v.vi2 is null and v.vi1>=0 and v.vi1<4.95 '+
+                             ' or v.vi3>=0 and v.vi3<4.95 or v.vi4>=0 and v.vi4<4.95 '+
+                             ' or v.vi5>=0 and v.vi5<4.95 or v.vi6>=0 and v.vi6<4.95 '+
+                             ' or v.vi7>=0 and v.vi7<4.95 or v.vi8>=0 and v.vi8<4.95 '+
+                             ' or v.vi9>=0 and v.vi9<4.95   '+
+                             ' or '+
+                             ' a.nrmat in select x.nrmat from ajustaapr x where x.nrmat=a.nrmat and '+
+                             '   x.nrbimestre='+ComboBoxBimestreDiar [1]+' and x.nrbase in select z.nrbase from bases z '+
+                             '    where z.nrano='+IntToStrAuxNrAno+' and z.nrdisc='+ ComboBoxDiscDiar+
+                             '     '+
+                             '  '
+                     end
+                senao  inicio
+                      and a.nrmat in select bol.nrmat from boletim bol, bases b '+
+                        ' where bol.nrmat=a.nrmat and bol.nrbase=b.nrbase '+
+                        ' and b.nrdisc='+ ComboBoxDiscDiar+
+                        ' and bol.np'+ComboBoxBimestreDiar [1]+'<>'+#39+'-'+#39+
+                        ' and bol.np'+ComboBoxBimestreDiar [1]+'<>'+#39+'10.0'+#39+
+                        ' and bol.np'+ComboBoxBimestreDiar [1]+' is not null'
+                     se  ListBox1.Items[7]='CMRJ' or ListBox1.Items[7]='CMB' or
+                        ListBox1.Items[7]='CMR' or ListBox1.Items[7]='CMF' or
+                     //   ListBox1.Items[7]='CMJF' or //ListBox1.Items[7]='CMBH' or
+                        ListBox1.Items[7]='CMPA'
+                     faça   and bol.np'+ComboBoxBimestreDiar [1]+'<'+#39+'5'+#39+''
+                     senao  se  ListBox1.Items[7]<>'CMS'
+                          faça   and bol.np'+ComboBoxBimestreDiar [1]+'<='+#39+'5.5'+#39+''
+                     fim
+                fim
+           se   ComboBoxSerieDiar <>'' and  ComboBoxTurDiar =''
+           faça   order by e.descr, int4c.numero'
+           senao  se   ComboBoxNivIngDiar <>'' and  ComboBoxTurIngDiar =''
+                faça   order by g.descr, int4c.numero'
+                senao   order by int4c.numero'
+             
+           Statusbar6.Panels[0]  := 'Número de Alunos: '+IntToStr .RecordCount
+           StringGrid2.RowCount :=  .RecordCount+1  // 1ª linha
+            .First 
+           fim
+
+      // Limpa Grid
+      for j := 0 to 71 do StringGrid2.Cells[j, 0] := '' 
+      for LinAtual := 1 to StringGrid2.RowCount-1 do
+         for j := 0 to 71 do StringGrid2.Cells[j, LinAtual] := '.' 
+      StringGrid2.Cells[1,0] :=  '                       Dias Letivos ->' 
+      //
+      AuxNrDiarHead := 0  LinAtual := 0 
+      se  RadioButtonSerDiar.Checked
+      faça  inicio
+           AuxTexto := 'select * from diariohead where nrano='+IntToStrAuxNrAno+
+              ' and bimestre='+IntToStrAuxBim+' and nrserie='+ ComboBoxSerieDiar+
+              ' and nrdisc='+ ComboBoxDiscDiar
+           se   ComboBoxTurDiar <>''
+           faça  AuxTexto := AuxTexto + ' and nrturma='+ ComboBoxTurDiar
+  .SQL.AddAuxTexto 
+           end
+      senao  inicio
+           AuxTexto := 'select * from diariohead where nrano='+IntToStrAuxNrAno+
+              ' and bimestre='+IntToStrAuxBim+' and nrniv='+ ComboBoxNivIngDiar+
+              ' and nrdisc='+ ComboBoxDiscDiar
+           se   ComboBoxTurIngDiar <>''
+           faça  AuxTexto := AuxTexto + ' and nrturing='+ ComboBoxTurIngDiar
+  .SQL.AddAuxTexto 
+           fim
+      Edit1  := '' 
+      se  not .Eof
+      faça  inicio
+           AuxNrDiarHead := .FieldByName'nrdiarhead'.AsInteger 
+           Edit1     := .FieldByName'meses'.AsString 
+           for i := 2 to 71 do StringGrid2.Cells[i, LinAtual] := .FieldByName'd'+IntToStri-1.Asstring 
+           fim
+      // atualiza grid com as faltas
+      LinAtual := 1 
+      se  ComboBoxBimestreDiar [1]='P'
+      faça  inicio
+           se   PR.RecordCount<>0
+           faça  inicio
+                while not  PR.Eof do
+                inicio
+                   StringGrid2.Cells[0, LinAtual] := '  '+ PR.FieldByName'numero'.AsString 
+                   StringGrid2.Cells[1, LinAtual] :=  PR.FieldByName'NOMEGUERRA'.AsString 
+                   // busca faltas
+                   AuxTexto := 'select * from diariofaltas where nrdiarhead='+IntToStrAuxNrDiarHead+
+                      ' and nrmat='+ PR.FieldByName'nrmat'.AsString 
+          .SQL.AddAuxTexto 
+                   se  not .Eof
+                   faça  inicio
+                        TemFaltas := true 
+                        for i := 2 to 71 do
+                        se  .FieldByName'cx'+IntToStri-1.Asstring='.' or .FieldByName'cx'+IntToStri-1.Asstring=''
+                        faça  StringGrid2.Cells[i, LinAtual] := '.'
+                        senao  StringGrid2.Cells[i, LinAtual] := .FieldByName'cx'+IntToStri-1.Asstring 
+                        end
+                   senao  inicio
+                        TemFaltas := false 
+                        for i := 2 to 71 do StringGrid2.Cells[i, LinAtual] := '.' 
+                        fim
+                    PR.Next  LinAtual := LinAtual + 1 
+                fim
+                fim
+           end
+      senao  inicio
+           se   .RecordCount<>0
+           faça  inicio
+                while not  .Eof do
+                inicio
+                   StringGrid2.Cells[0, LinAtual] := '  '+ .FieldByName'numero'.AsString 
+                   StringGrid2.Cells[1, LinAtual] :=  .FieldByName'NOMEGUERRA'.AsString 
+                   // busca faltas
+                   AuxTexto := 'select * from diariofaltas where nrdiarhead='+IntToStrAuxNrDiarHead+
+                      ' and nrmat='+ .FieldByName'nrmat'.AsString 
+          .SQL.AddAuxTexto 
+                   se  not .Eof
+                   faça  inicio
+                        TemFaltas := true 
+                        for i := 2 to 71 do
+                        se  .FieldByName'cx'+IntToStri-1.Asstring='.' or .FieldByName'cx'+IntToStri-1.Asstring=''
+                        faça  StringGrid2.Cells[i, LinAtual] := '.'
+                        senao  StringGrid2.Cells[i, LinAtual] := .FieldByName'cx'+IntToStri-1.Asstring 
+                        end
+                   senao  inicio
+                        TemFaltas := false 
+                        for i := 2 to 71 do StringGrid2.Cells[i, LinAtual] := '.' 
+                        fim
+                    .Next  LinAtual := LinAtual + 1 
+                fim
+                fim
+           fim
+      se  TemFaltas faça  BitBtn9.Enabled := true 
+   fim
+fim
+
+  TFGrausProf.LoadContProg 
+inicio
+   with DM do
+   inicio
+      BitBtn9.Enabled := true 
+      se  RadioButton4.Checked
+      faça  inicio
+           DBGrid7.Columns[0].Visible := true  DBGrid7.Columns[1].Visible := false 
+           end
+      senao  inicio
+           DBGrid7.Columns[0].Visible := false  DBGrid7.Columns[1].Visible := true 
+           fim
+      LoadSeries 
+      se  ComboBoxBimestreContProg <>''
+      faça  inicio
+           se  ComboBoxBimestreContProg [1]='P'
+           faça  AuxBim := 9
+           senao  inicio
+                AuxBim := StrToIntComboBoxBimestreContProg [1]
+                se  CheckBox4.Checked faça  AuxBim := AuxBim + 4 
+                fim
+           fim
+      //
+      QryGrdContProg.Close 
+      QryGrdContProg. 
+      QryGrdContProg.SQL.LoadFromFileDirSql+'\GrdContProg.txt'
+      QryGrdContProg and c.nrano='+IntToStrAuxNrAno
+      se   ComboBoxDiscContProg <>''
+      faça  QryGrdContProg and c.nrdisc='+ ComboBoxDiscContProg
+      senao  QryGrdContProg and c.nrdisc=0'              // macete para zerar
+      se  ComboBoxBimestreContProg <>''
+      faça  QryGrdContProgand c.bimestre='+IntToStrAuxBim
+      senao  se  CheckBox4.Checked
+           faça  QryGrdContProgand c.bimestre>=5 and c.bimestre<=8 '
+      se   ComboBoxSerContProg <>''
+      faça  QryGrdContProgand c.nrserie='+ ComboBoxSerContProg
+      se   ComboBoxTurContProg <>''
+      faça  QryGrdContProgand c.nrturma='+ ComboBoxTurContProg
+      se   ComboBoxNivIngContProg <>''
+      faça  QryGrdContProgand c.nrniv='+ ComboBoxNivIngContProg
+      se   ComboBoxTurIngContProg <>''
+      faça  QryGrdContProgand c.nrturing='+ ComboBoxTurIngContProg
+      {se  ComboBoxTurIngDiar <>''
+      faça  inicio
+           se  ListBox1.Items[7]='CMS' and AuxNrAno>=41 and
+               ComboBoxNivIngContProg ='LEM3ANO'   // TESTE CMS 3o ANO 2010
+           faça  inicio
+                se  Copy ComboBoxTurIngContProg ,1,3='ING'
+                faça  QryGrdContProgand c.nrturing='+ ComboBoxTurIngContProg
+                se  Copy ComboBoxTurIngContProg ,1,3='ESP'
+                faça  QryGrdContProgand c.nrturing2='+ ComboBoxTurIngContProg
+                end
+           senao  QryGrdContProgand c.nrturing='+ ComboBoxTurIngContProg
+           fim}
+      se  CheckBox12.Checked
+      faça  inicio
+           QryGrdContProg and c.data>=To_date'+#39+DateToStrDateTimePickerDtInic.Date
+              +#39+','+#39+'dd/MM/yyyy'+#39+''
+           QryGrdContProg and c.data<=To_date'+#39+DateToStrDateTimePickerDtTerm.Date
+              +#39+','+#39+'dd/MM/yyyy'+#39+''
+           fim
+      se  RadioButton4.Checked
+      faça  QryGrdContProg and c.nrturma in select distinct p.nrturma '+
+              'from profxturma p, bases b where  p.nrprof='+IntToStrAuxNrPess+
+              ' and p.nrano='+IntToStrAuxNrAno+' and p.nrano=b.nrano and p.nrserie=b.nrserie and p.nrdisc=b.nrdisc'
+      senao  QryGrdContProg and c.nrturing in select distinct p.nrturing '+
+               'from profxturma p, bases b where  p.nrprof='+IntToStrAuxNrPess+
+               ' and p.nrano='+IntToStrAuxNrAno+' and p.nrano=b.nrano and p.nrdisc=b.nrdisc'
+      se  RadioButton4.Checked
+      faça  QryGrdContProg order by t.descr, c.data, c.nrcontprog'
+      senao  QryGrdContProg order by ti.descr, c.data, c.nrcontprog'
+      QryGrdContProg 
+      Statusbar7.Panels[0]  := '  Número de Registros: '+IntToStrQryGrdContProg.RecordCount
+      BitBtn15.Enabled := false  BitBtn16.Enabled := false 
+      se  not QryGrdContProg.Eof
+      faça  inicio
+           BitBtn15.Enabled := true  BitBtn16.Enabled := true 
+           fim
+   fim
+fim
+
+  TFGrausProf.BitBtn3ClickSender: TObject
+inicio
+   se  StringGrid1.Row < StringGrid1.RowCount-1
+   faça  StringGrid1.Row := StringGrid1.Row + 1 
+   tp:='N' 
+   GravaNotas 
+fim
+
+  TFGrausProf.GravaNotas 
+inicio
+   se   ComboBoxProvaEnt <>'' and  ComboBoxDiscEnt <>''
+   faça  With DM do
+        inicio
+           se  ComboBoxBimestreEnt =''
+           faça  AuxBim := 5 senao  AuxBim := StrToIntComboBoxBimestreEnt [1]
+ 
+           select altgraus1,altgraus1apr,altgraus2,altgraus2apr,altgraus3,altgraus3apr,altgraus4,altgrauspr from sistema'
+           
+           se  AuxBim<4
+           faça  inicio
+                se  .FieldByName'altgraus'+IntToStrAuxBim.AsString='S' and  ComboBoxProvaEnt <>'APR'
+                faça  GravaDados
+                senao  se  .FieldByName'altgraus'+IntToStrAuxBim+'apr'.AsString='S' and  ComboBoxProvaEnt ='APR'
+                     faça  GravaDados
+                     senao  ShowMessage'Período Inválido para Entrada de Graus!'+#13+
+                        'Para entrada de Graus, entre em contato com a STE!'
+                end
+           senao  se  AuxBim=4
+                faça  inicio
+                     se  .FieldByName'altgraus4'.AsString='S' and  ComboBoxProvaEnt <>'APR'
+                     faça  GravaDados
+                     senao  ShowMessage'Período Inválido para Entrada de Graus!'+#13+
+                             'Para entrada de Graus, entre em contato com a STE!'
+                     end
+                senao  se  AuxBim=5
+                     faça  inicio
+                          se  .FieldByName'altgrauspr'.AsString='S' and  ComboBoxProvaEnt ='PR'
+                          faça  GravaDados
+                          senao  ShowMessage'Período Inválido para Entrada de Graus de PR!'+#13+
+                                  'Para entrada de Graus, entre em contato com a STE!'
+                          end
+                     senao  se  AuxBim=5 faça  GravaDados 
+        end
+   senao  ShowMessage'É necessário preencher os campos de prova'+#13+
+                  ' e disciplina para entrada de graus!'
+fim
+
+
+  TFGrausProf.GravaDados 
+var UnidProgress,ValProgress:real 
+    NumAlu:integer 
+inicio
+   With DM do
+   inicio
+      ProgressBar1.Visible := True  ProgressBar1.Repaint 
+      ProgressBar1.Position := 0  LinAtual := 0 
+      NumAlu := StringGrid1.RowCount 
+      se  NumAlu>0
+      faça  UnidProgress := 100/NumAlu  senao  UnidProgress := 100 
+      ValProgress := 0  ProgressBar1.Position := 1 
+      //
+//      QryPesAlu.Close  QryPesAlu 
+      QryNotas.Close  QryNotas 
+      while LinAtual<=StringGrid1.RowCount do
+      inicio
+         ValProgress := ValProgress + UnidProgress 
+         ProgressBar1.Position := InteiroValProgress
+         //
+         se  StringGrid1.Cells[3, LinAtual]<>''
+         faça  inicio
+              AuxNro := StringGrid1.Cells[2, LinAtual] 
+              QryPesAlu.First  QryMatric.First 
+              se  QryPesAlu.Locate'NUMERO',AuxNro,[loCaseInsensitive]
+              faça  se  QryMatric.Locate'NRPESS NRANO',
+                          VarArrayOf[QryPesAlu.FieldByName'NR'.AsInteger,
+                          AuxNrAno],[loCaseInsensitive]
+                   faça  inicio
+                        {PESQUISA A BASE CURRICULAR}
+                        QryBases.First 
+                        se   not QryBases.Locate'NRANO NRSERIE NRDISC',
+                               VarArrayOf[AuxNrAno,
+                               QryMatric.FieldByName'NRSERIE'.AsInteger,
+                                ComboBoxDiscEnt],
+                               [loCaseInsensitive]
+                        faça  ShowMessage'ERRO! A Base não possui esta disciplina '+#13+
+                                           'para o Ano/Série neste ano letivo! Aluno nº '+AuxNro
+                        senao  inicio
+                             se  trimComboBoxBimestreEnt =''
+                             faça  inicio
+                                  se   ComboBoxProvaEnt ='PR' faça  AuxBim := 5 
+                                  se   ComboBoxProvaEnt ='CC' faça  AuxBim := 6 
+                                  end
+                             senao  AuxBim := StrToIntComboBoxBimestreEnt [1]
+                             //
+                             se  entrouPlanVIs = true
+                             faça  inicio
+                        
+                                  delete from NOTAS where NRBASE='+QryBases.FieldByName'NRBASE'.AsString+
+                                     ' and NRTPAVAL='+.FieldByName'NRTPAVAL'.AsString+
+                                     ' and BIMESTRE='+IntToStrAuxBim+' and nrmat='+
+                                     QryMatric.FieldByName'NRMAT'.AsString
+                                   
+                        
+                                  INSERT INTO NOTAS NRMAT,NRBASE,NRTPAVAL,BIMESTRE,GRAU'
+                                   VALUES '+QryMatric.FieldByName'NRMAT'.AsString+','+
+                                     QryBases.FieldByName'NRBASE'.AsString+','+.FieldByName'NRTPAVAL'.AsString+','+
+                                     IntToStrAuxBim+','+
+                                     GrauComPontoStrToFloatStringGrid1.Cells[3, LinAtual],1+''
+                                   
+                                  end
+                             senao  inicio
+                                  //QryNotas.First 
+                                  se  not QryNotas.Locate'NRMAT NRBASE NRTPAVAL BIMESTRE',
+                                        VarArrayOf[QryMatric.FieldByName'NRMAT'.AsInteger ,
+                                        QryBases.FieldByName'NRBASE'.AsInteger,
+                                        .FieldByName'NRTPAVAL'.AsInteger,AuxBim],
+                                        [loCaseInsensitive]
+                                  faça  inicio
+                             
+                                       INSERT INTO NOTAS NRMAT,NRBASE,NRTPAVAL,BIMESTRE,GRAU'
+                                        VALUES '+QryMatric.FieldByName'NRMAT'.AsString+','+
+                                          QryBases.FieldByName'NRBASE'.AsString+','+.FieldByName'NRTPAVAL'.AsString+','+
+                                          IntToStrAuxBim+','+
+                                          GrauComPontoStrToFloatStringGrid1.Cells[3, LinAtual],1+''
+                                        
+                                       end
+                                  senao  inicio
+                                       se  .FieldByName'sigla'.AsString='AP' or
+                                          .FieldByName'sigla'.AsString='APR'
+                                       faça  inicio
+                                            se  MessageDlg'Grau já cadastrado para o aluno nro '+AuxNro+' neste trimestre e prova!'+#13+
+                                                'O grau cadastrado é '+QryNotas.FieldByName'GRAU'.AsString+'.'+#13+
+                                                'Verse ique a Planilha de Avaliações Parciais!'+#13+
+                                                'Caso não tenham sido cadastrados os graus na Planilha de APs,'+#13+
+                                                'você pode excluir este grau na guia Consulta de Graus'+#13+
+                                                'e depois realizar a entrada novamente nesta guia.'+#13+
+                                                'Deseja continuar a gravação dos demais graus?',mtConfirmation, [mbYes, mbNo], 0 = mrNo
+                                            faça  inicio
+                                                 ProgressBar1.Visible := False 
+                                                 entrouPlanVIs := false 
+                                                 exit 
+                                                 fim
+                                            end
+                                       senao  inicio
+                                            se  MessageDlg'Grau já cadastrado para o aluno nro '+AuxNro+' neste trimestre e prova!'+#13+
+                                                'O grau cadastrado é '+QryNotas.FieldByName'GRAU'.AsString+'.'+#13+
+                                                'Você pode excluir este grau na guia Consulta de Graus'+#13+
+                                                'e depois realizar a entrada novamente nesta guia.'+#13+
+                                                'Deseja continuar a gravação dos demais graus?',mtConfirmation, [mbYes, mbNo], 0 = mrNo
+                                            faça  inicio
+                                                 ProgressBar1.Visible := False 
+                                                 entrouPlanVIs := false 
+                                                 exit 
+                                                 fim
+                                            fim
+
+                                       fim
+                                  fim
+                             fim
+                        end
+                   senao  ShowMessage'Aluno nº '+AuxNro+' não matriculado no ano selecionado'
+              senao  ShowMessage'Erro na Pesquisa do Aluno nº '+AuxNro
+              fim
+         IncLinAtual
+      fim { fim do loopp que percorre o grid}
+      ProgressBar1.Position := 100  {100}
+      ShowMessage'Atualização dos Graus de '+ ComboBoxProvaEnt +' Concluída!'
+      ProgressBar1.Visible := False 
+      entrouPlanVIs := false 
+      se  tp='N'
+      faça  inicio// LIMPA
+           LinAtual := 0 
+           while LinAtual<StringGrid1.RowCount do
+           inicio
+              StringGrid1.Cells[3, LinAtual] := '' 
+              IncLinAtual
+           fim
+           fim
+   fim
+fim
+
+
+  TFGrausProf.PrintAbst 
+inicio
+   Application.CreateFormTFRelAbst, FRelAbst
+   FRelAbst.QRLabelCab.Caption := MaiusculaListBox1.Items[8]
+   FRelAbst.QRLabelCab1.caption := 'Relação de Abstenções - '+AuxDescrAno 
+   FRelAbst.QRLabelCab2.caption := '' 
+   se   ComboBoxSerieAbs <>''
+   faça  FRelAbst.QRLabelCab2.caption := FRelAbst.QRLabelCab2.caption +
+         ComboBoxSerieAbs +' Série' 
+   se   ComboBoxTurmaAbs <>''
+   faça  FRelAbst.QRLabelCab2.caption := FRelAbst.QRLabelCab2.caption +
+      ' - Turma '+ ComboBoxTurmaAbs  
+   se   ComboBoxTurIngAbs <>''
+   faça  FRelAbst.QRLabelCab2.caption :=  ComboBoxTurIngAbs  
+   se  ComboBoxBimestreAbs <>''
+   faça  FRelAbst.QRLabelCab2.caption := FRelAbst.QRLabelCab2.caption +' - '+
+       ComboBoxBimestreAbs +' Trimestre' 
+   FRelAbst.QRLabelCab2.caption := FRelAbst.QRLabelCab2.caption +' - '+
+        ComboBoxProvaAbs +' - '+ ComboBoxDiscAbs  
+   FRelAbst.QRLabel10.caption :=
+       'Total de Alunos: '+IntToStrDM. .RecordCount
+   FRelAbst.QRRelAbst.preview 
+   FRelAbst.Free 
+fim
+
+  TFGrausProf.PrintDiario 
+var AuxGrup:integer 
+inicio
+   //BitBtn8ClickSelf
+   // abre qrys
+   with DM do
+   inicio
+      QryDiarHead. 
+      QryDiarHead.SQL.LoadFromFileDirSql+'\GrdDiarioHead.txt'
+      QryDiarHeadand h.nrdiarhead='+IntToStrAuxNrDiarHead
+      QryDiarHead 
+      QryDiarFaltas. 
+      QryDiarFaltas.SQL.LoadFromFileDirSql+'\GrdDiarioFaltas.txt'
+      QryDiarFaltasand f.nrdiarhead='+IntToStrAuxNrDiarHead
+      se   ComboBoxSerieDiar <>'' and  ComboBoxTurDiar =''
+      faça  QryDiarFaltasorder by t.descr, int4a.numero'
+      senao  se   ComboBoxNivIngDiar <>'' and  ComboBoxTurIngDiar =''
+           faça  QryDiarFaltasorder by ti.descr, int4a.numero'
+           senao  QryDiarFaltasorder by int4a.numero'
+      QryDiarFaltas 
+      //
+      se  ComboBoxBimestreDiar [1]='P'  // Rec Final
+      faça  inicio
+           Application.CreateFormTFRelDiarioPR, FRelDiarioPR
+           FRelDiarioPR.QRLabel4.Caption := ListBox1.Items[8] 
+           FRelDiarioPR.QRLabelCab1.caption := ListBox1.Items[15] 
+           FRelDiarioPR.QRLabelCab2.caption := 'Diário de Classe - Recuperação Final - '+AuxDescrAno 
+           FRelDiarioPR.QRLabel2.Caption :=  ComboBoxDiscDiar  
+           FRelDiarioPR.QRDBText46.Visible := false  FRelDiarioPR.QRDBText46.Enabled := false 
+           FRelDiarioPR.QRDBText3.Visible  := false  FRelDiarioPR.QRDBText3.Enabled  := false 
+           se  RadioButtonSerDiar.Checked
+           faça  inicio
+                FRelDiarioPR.QRLabel8.Caption :=  ComboBoxSerieDiar  
+                se   ComboBoxTurDiar =''
+                faça  inicio
+                     FRelDiarioPR.QRDBText46.Visible := true  FRelDiarioPR.QRDBText46.Enabled := true 
+                     fim
+                end
+           senao  inicio
+                FRelDiarioPR.QRLabel8.Caption :=  ComboBoxNivIngDiar  
+                se   ComboBoxTurIngDiar =''
+                faça  inicio
+                     FRelDiarioPR.QRDBText3.Visible := true  FRelDiarioPR.QRDBText3.Enabled := true 
+                     fim
+                se  ListBox1.Items[7]='CMB'
+                faça  inicio
+                     se   ComboBoxTurIngDiar <>''
+                     faça  inicio
+                          se  QryGrdProfTurma.Locate'nrturing', ComboBoxTurIngDiar,[loCaseInsensitive]
+                          faça  inicio
+                               AuxGrup := StrToIntCopy ComboBoxTurIngDiar ,length ComboBoxTurIngDiar ,1
+                               se  IntAuxGrup/2= AuxGrup/2
+                               faça  FRelDiarioPR.QRLabel8.Caption := FRelDiarioPR.QRLabel8.Caption +
+                                       ' - 2º Grupamento - Sala: '+QryGrdProfTurma.FieldByName'sala'.AsString
+                               senao  FRelDiarioPR.QRLabel8.Caption := FRelDiarioPR.QRLabel8.Caption +
+                                       ' - 1º Grupamento - Sala: '+QryGrdProfTurma.FieldByName'sala'.AsString 
+                               fim
+                          fim
+                     fim
+                fim
+           se  RadioButtonSerDiar.Checked
+           faça  FRelDiarioPR.QRLabel10.Caption :=  ComboBoxTurDiar 
+           senao  FRelDiarioPR.QRLabel10.Caption :=  ComboBoxTurIngDiar  
+           FRelDiarioPR.QRLabel6.Caption       := QryGrdProfTurma.FieldByName'nomeguerra'.AsString 
+           FRelDiarioPR.QRLabel32.Caption      := Edit1  
+           FRelDiarioPR.c1.Caption             := QryDiarHead.FieldByName'd1'.AsString 
+           FRelDiarioPR.c2.Caption             := QryDiarHead.FieldByName'd2'.AsString 
+           FRelDiarioPR.c3.Caption             := QryDiarHead.FieldByName'd3'.AsString 
+           FRelDiarioPR.c4.Caption             := QryDiarHead.FieldByName'd4'.AsString 
+           FRelDiarioPR.c5.Caption             := QryDiarHead.FieldByName'd5'.AsString 
+           FRelDiarioPR.c6.Caption             := QryDiarHead.FieldByName'd6'.AsString 
+           FRelDiarioPR.c7.Caption             := QryDiarHead.FieldByName'd7'.AsString 
+           FRelDiarioPR.c8.Caption             := QryDiarHead.FieldByName'd8'.AsString 
+           FRelDiarioPR.c9.Caption             := QryDiarHead.FieldByName'd9'.AsString 
+           FRelDiarioPR.c10.Caption            := QryDiarHead.FieldByName'd10'.AsString 
+           FRelDiarioPR.c11.Caption            := QryDiarHead.FieldByName'd11'.AsString 
+           FRelDiarioPR.c12.Caption            := QryDiarHead.FieldByName'd12'.AsString 
+           FRelDiarioPR.c13.Caption            := QryDiarHead.FieldByName'd13'.AsString 
+           FRelDiarioPR.c14.Caption            := QryDiarHead.FieldByName'd14'.AsString 
+           FRelDiarioPR.c15.Caption            := QryDiarHead.FieldByName'd15'.AsString 
+           FRelDiarioPR.c16.Caption            := QryDiarHead.FieldByName'd16'.AsString 
+           FRelDiarioPR.c17.Caption            := QryDiarHead.FieldByName'd17'.AsString 
+           FRelDiarioPR.c18.Caption            := QryDiarHead.FieldByName'd18'.AsString 
+           FRelDiarioPR.c19.Caption            := QryDiarHead.FieldByName'd19'.AsString 
+           FRelDiarioPR.QRRelDiarioPR.Preview 
+           FRelDiarioPR.Free 
+           end
+      senao  inicio
+           se  not CheckBox3.Checked
+           faça  inicio
+                FSelecDiario.ShowModal 
+                {
+                Application.CreateFormTFRelDiario, FRelDiario
+                FRelDiario.QRLabel4.Caption := ListBox1.Items[8] 
+                FRelDiario.QRLabelCab1.caption := ListBox1.Items[15] 
+                FRelDiario.QRLabelCab2.caption := 'Diário de Classe - '+ComboBoxBimestreDiar +
+                   ' Bimestre - '+AuxDescrAno 
+                FRelDiario.QRLabel2.Caption :=  ComboBoxDiscDiar  
+                se  RadioButtonSerDiar.Checked
+                faça  inicio
+                     FRelDiario.QRLabel8.Caption :=  ComboBoxSerieDiar  
+                     end
+                senao  inicio
+                     FRelDiario.QRLabel8.Caption :=  ComboBoxNivIngDiar  
+                     se  ListBox1.Items[7]='CMB'
+                     faça  inicio
+                          se   ComboBoxTurIngDiar <>''
+                          faça  inicio
+                               se  QryGrdProfTurma.Locate'nrturing', ComboBoxTurIngDiar,[loCaseInsensitive]
+                               faça  inicio
+                                    AuxGrup := StrToIntCopy ComboBoxTurIngDiar ,length ComboBoxTurIngDiar ,1
+                                    se  IntAuxGrup/2= AuxGrup/2
+                                    faça  FRelDiario.QRLabel8.Caption := FRelDiario.QRLabel8.Caption +
+                                            ' - 2º Grupamento - Sala: '+QryGrdProfTurma.FieldByName'sala'.AsString
+                                    senao  FRelDiario.QRLabel8.Caption := FRelDiario.QRLabel8.Caption +
+                                            ' - 1º Grupamento - Sala: '+QryGrdProfTurma.FieldByName'sala'.AsString 
+                                    fim
+                               fim
+                          fim
+                     fim
+                se  RadioButtonSerDiar.Checked
+                faça  FRelDiario.QRLabel10.Caption :=  ComboBoxTurDiar 
+                senao  FRelDiario.QRLabel10.Caption :=  ComboBoxTurIngDiar  
+                FRelDiario.QRLabel6.Caption       := QryGrdProfTurma.FieldByName'nomeguerra'.AsString 
+                FRelDiario.QRLabel32.Caption      := Edit1  
+                FRelDiario.c1.Caption             := QryDiarHead.FieldByName'd1'.AsString 
+                FRelDiario.c2.Caption             := QryDiarHead.FieldByName'd2'.AsString 
+                FRelDiario.c3.Caption             := QryDiarHead.FieldByName'd3'.AsString 
+                FRelDiario.c4.Caption             := QryDiarHead.FieldByName'd4'.AsString 
+                FRelDiario.c5.Caption             := QryDiarHead.FieldByName'd5'.AsString 
+                FRelDiario.c6.Caption             := QryDiarHead.FieldByName'd6'.AsString 
+                FRelDiario.c7.Caption             := QryDiarHead.FieldByName'd7'.AsString 
+                FRelDiario.c8.Caption             := QryDiarHead.FieldByName'd8'.AsString 
+                FRelDiario.c9.Caption             := QryDiarHead.FieldByName'd9'.AsString 
+                FRelDiario.c10.Caption            := QryDiarHead.FieldByName'd10'.AsString 
+                FRelDiario.c11.Caption            := QryDiarHead.FieldByName'd11'.AsString 
+                FRelDiario.c12.Caption            := QryDiarHead.FieldByName'd12'.AsString 
+                FRelDiario.c13.Caption            := QryDiarHead.FieldByName'd13'.AsString 
+                FRelDiario.c14.Caption            := QryDiarHead.FieldByName'd14'.AsString 
+                FRelDiario.c15.Caption            := QryDiarHead.FieldByName'd15'.AsString 
+                FRelDiario.c16.Caption            := QryDiarHead.FieldByName'd16'.AsString 
+                FRelDiario.c17.Caption            := QryDiarHead.FieldByName'd17'.AsString 
+                FRelDiario.c18.Caption            := QryDiarHead.FieldByName'd18'.AsString 
+                FRelDiario.c19.Caption            := QryDiarHead.FieldByName'd19'.AsString 
+                FRelDiario.c20.Caption            := QryDiarHead.FieldByName'd20'.AsString 
+                FRelDiario.c21.Caption            := QryDiarHead.FieldByName'd21'.AsString 
+                FRelDiario.c22.Caption            := QryDiarHead.FieldByName'd22'.AsString 
+                FRelDiario.c23.Caption            := QryDiarHead.FieldByName'd23'.AsString 
+                FRelDiario.c24.Caption            := QryDiarHead.FieldByName'd24'.AsString 
+                FRelDiario.c25.Caption            := QryDiarHead.FieldByName'd25'.AsString 
+                FRelDiario.c26.Caption            := QryDiarHead.FieldByName'd26'.AsString 
+                FRelDiario.c27.Caption            := QryDiarHead.FieldByName'd27'.AsString 
+                FRelDiario.c28.Caption            := QryDiarHead.FieldByName'd28'.AsString 
+                FRelDiario.c29.Caption            := QryDiarHead.FieldByName'd29'.AsString 
+                FRelDiario.c30.Caption            := QryDiarHead.FieldByName'd30'.AsString 
+                FRelDiario.c31.Caption            := QryDiarHead.FieldByName'd31'.AsString 
+                FRelDiario.c32.Caption            := QryDiarHead.FieldByName'd32'.AsString 
+                FRelDiario.c33.Caption            := QryDiarHead.FieldByName'd33'.AsString 
+                FRelDiario.c34.Caption            := QryDiarHead.FieldByName'd34'.AsString 
+                FRelDiario.c35.Caption            := QryDiarHead.FieldByName'd35'.AsString 
+                FRelDiario.c36.Caption            := QryDiarHead.FieldByName'd36'.AsString 
+                FRelDiario.c37.Caption            := QryDiarHead.FieldByName'd37'.AsString 
+                FRelDiario.c38.Caption            := QryDiarHead.FieldByName'd38'.AsString 
+                FRelDiario.c39.Caption            := QryDiarHead.FieldByName'd39'.AsString 
+                FRelDiario.c40.Caption            := QryDiarHead.FieldByName'd40'.AsString 
+                FRelDiario.c41.Caption            := QryDiarHead.FieldByName'd41'.AsString 
+                FRelDiario.c42.Caption            := QryDiarHead.FieldByName'd42'.AsString 
+                FRelDiario.c43.Caption            := QryDiarHead.FieldByName'd43'.AsString 
+                FRelDiario.c44.Caption            := QryDiarHead.FieldByName'd44'.AsString 
+                FRelDiario.c45.Caption            := QryDiarHead.FieldByName'd45'.AsString 
+                FRelDiario.c46.Caption            := QryDiarHead.FieldByName'd46'.AsString 
+                FRelDiario.c47.Caption            := QryDiarHead.FieldByName'd47'.AsString 
+                FRelDiario.c48.Caption            := QryDiarHead.FieldByName'd48'.AsString 
+                FRelDiario.c49.Caption            := QryDiarHead.FieldByName'd49'.AsString 
+                // varse iva cont prog
+                QryGrdContProg.Close  QryGrdContProg. 
+                QryGrdContProg.SQL.LoadFromFileDirSql+'\GrdContProg.txt'
+                QryGrdContProg and c.nrano='+IntToStrAuxNrAno+' and c.nrdisc='+
+                     ComboBoxDiscDiar+' and c.bimestre='+
+                    IntToStrAuxBim
+                se  RadioButtonSerDiar.Checked
+                faça  QryGrdContProgand c.nrserie='+ ComboBoxSerieDiar+
+                   'and c.nrturma='+ ComboBoxTurDiar
+                senao  QryGrdContProgand c.nrniv='+ ComboBoxNivIngDiar+
+                   'and c.nrturing='+ ComboBoxTurIngDiar
+                QryGrdContProg order by c.data,c.nrcontprog'
+                QryGrdContProg 
+                se  not QryGrdContProg.Eof faça  TemContProg := true 
+                se  TemContProg
+                faça  Application.CreateFormTFRelDiarioVersoContProg, FRelDiarioVersoContProg
+                senao  Application.CreateFormTFRelDiarioVerso, FRelDiarioVerso
+
+                QRCompositeReport1.Preview 
+                FRelDiario.Free 
+                se  TemContProg
+                faça  FRelDiarioVersoContProg.Free
+                senao  FRelDiarioVerso.Free 
+                }
+                end
+           senao  inicio
+                Application.CreateFormTFRelDiarioAPR, FRelDiarioAPR
+                FRelDiarioAPR.QRLabel4.Caption := ListBox1.Items[8] 
+                FRelDiarioAPR.QRLabelCab1.caption := ListBox1.Items[15] 
+                FRelDiarioAPR.QRLabelCab2.caption := 'Diário de Classe - '+ComboBoxBimestreDiar +
+                   ' Trimestre - '+AuxDescrAno+'  -  Avaliação de Recuperação' 
+                FRelDiarioAPR.QRLabel2.Caption :=  ComboBoxDiscDiar  
+                se  RadioButtonSerDiar.Checked
+                faça  inicio
+                     FRelDiarioAPR.QRLabel8.Caption :=  ComboBoxSerieDiar  
+                     end
+                senao  inicio
+                     FRelDiarioAPR.QRLabel8.Caption :=  ComboBoxNivIngDiar  
+                     se  ListBox1.Items[7]='CMB'
+                     faça  inicio
+                          se   ComboBoxTurIngDiar <>''
+                          faça  inicio
+                               se  QryGrdProfTurma.Locate'nrturing', ComboBoxTurIngDiar,[loCaseInsensitive]
+                               faça  inicio
+                                    AuxGrup := StrToIntCopy ComboBoxTurIngDiar ,length ComboBoxTurIngDiar ,1
+                                    se  IntAuxGrup/2= AuxGrup/2
+                                    faça  FRelDiarioAPR.QRLabel8.Caption := FRelDiarioAPR.QRLabel8.Caption +
+                                            ' - 2º Grupamento - Sala: '+QryGrdProfTurma.FieldByName'sala'.AsString
+                                    senao  FRelDiarioAPR.QRLabel8.Caption := FRelDiarioAPR.QRLabel8.Caption +
+                                            ' - 1º Grupamento - Sala: '+QryGrdProfTurma.FieldByName'sala'.AsString 
+                                    fim
+                               fim
+                          fim
+                     fim
+                se  RadioButtonSerDiar.Checked
+                faça  FRelDiarioAPR.QRLabel10.Caption :=  ComboBoxTurDiar 
+                senao  FRelDiarioAPR.QRLabel10.Caption :=  ComboBoxTurIngDiar  
+                FRelDiarioAPR.QRLabel6.Caption       := QryGrdProfTurma.FieldByName'nomeguerra'.AsString 
+                FRelDiarioAPR.QRLabel32.Caption      := Edit1  
+                FRelDiarioAPR.c1.Caption             := QryDiarHead.FieldByName'd1'.AsString 
+                FRelDiarioAPR.c2.Caption             := QryDiarHead.FieldByName'd2'.AsString 
+                FRelDiarioAPR.c3.Caption             := QryDiarHead.FieldByName'd3'.AsString 
+                FRelDiarioAPR.c4.Caption             := QryDiarHead.FieldByName'd4'.AsString 
+                FRelDiarioAPR.c5.Caption             := QryDiarHead.FieldByName'd5'.AsString 
+                FRelDiarioAPR.c6.Caption             := QryDiarHead.FieldByName'd6'.AsString 
+                FRelDiarioAPR.c7.Caption             := QryDiarHead.FieldByName'd7'.AsString 
+                FRelDiarioAPR.c8.Caption             := QryDiarHead.FieldByName'd8'.AsString 
+                FRelDiarioAPR.c9.Caption             := QryDiarHead.FieldByName'd9'.AsString 
+                FRelDiarioAPR.c10.Caption            := QryDiarHead.FieldByName'd10'.AsString 
+                FRelDiarioAPR.c11.Caption            := QryDiarHead.FieldByName'd11'.AsString 
+                FRelDiarioAPR.c12.Caption            := QryDiarHead.FieldByName'd12'.AsString 
+                FRelDiarioAPR.c13.Caption            := QryDiarHead.FieldByName'd13'.AsString 
+                FRelDiarioAPR.c14.Caption            := QryDiarHead.FieldByName'd14'.AsString 
+                FRelDiarioAPR.c15.Caption            := QryDiarHead.FieldByName'd15'.AsString 
+                FRelDiarioAPR.c16.Caption            := QryDiarHead.FieldByName'd16'.AsString 
+                FRelDiarioAPR.c17.Caption            := QryDiarHead.FieldByName'd17'.AsString 
+                FRelDiarioAPR.c18.Caption            := QryDiarHead.FieldByName'd18'.AsString 
+                FRelDiarioAPR.c19.Caption            := QryDiarHead.FieldByName'd19'.AsString 
+                //
+
+                // varse iva cont prog
+                TemContProg := false 
+                QryGrdContProg.Close  QryGrdContProg. 
+                QryGrdContProg.SQL.LoadFromFileDirSql+'\GrdContProg.txt'
+                QryGrdContProg and c.nrano='+IntToStrAuxNrAno+' and c.nrdisc='+
+                     ComboBoxDiscDiar+' and c.bimestre='+ComboBoxBimestreDiar [1]
+                se  RadioButtonSerDiar.Checked
+                faça  inicio
+                     QryGrdContProgand c.nrserie='+ ComboBoxSerieDiar
+                     se   ComboBoxTurDiar <>''
+                     faça  QryGrdContProg and c.nrturma='+ ComboBoxTurDiar
+                     end
+                senao  inicio
+                     QryGrdContProgand c.nrniv='+ ComboBoxNivIngDiar
+                     se   ComboBoxTurIngDiar <>''
+                     faça  QryGrdContProg and c.nrturing='+ ComboBoxTurIngDiar
+                     fim
+                QryGrdContProg order by c.data,c.nrcontprog'
+                QryGrdContProg 
+                //
+                se  not QryGrdContProg.Eof faça  TemContProg := true 
+                se  TemContProg
+                faça  Application.CreateFormTFRelDiarioVersoContProg, FRelDiarioVersoContProg
+                senao  Application.CreateFormTFRelDiarioVerso, FRelDiarioVerso
+                QRCompositeReport1.Preview 
+                FRelDiarioAPR.Free 
+                se  TemContProg
+                faça  FRelDiarioVersoContProg.Free
+                senao  FRelDiarioVerso.Free 
+                fim
+
+           fim
+   fim
+fim
+
+
+  TFGrausProf.PrintFicOr 
+var Word:Variant 
+    NrLin,NrCol:integer 
+inicio
+   Word := CreateOleObject'Word.Application'
+   try
+      Word.Documents.Add  Word.Visible:=true 
+      // Cabeçalho
+      Word.Selection.ParagraphFormat.Alignment := 1 
+      Word.Selection.Font.Name := 'Times New Roman' 
+      Word.Selection.ParagraphFormat.SpaceBefore := 0 
+      Word.Selection.ParagraphFormat.SpaceBefore := 0 
+      Word.Selection.ParagraphFormat.SpaceAfter  := 0 
+      Word.Selection.Font.Bold := 1  Word.Selection.Font.Size := 10 
+      Word.Selection.TypeParagraph 
+      se  ListBox1.Items[7]='CMB'
+      faça  Word.Selection.InlineShapes.AddPictureDirMedia+'\SIMREP.JPG'
+             ,LinkToFile:=False, SaveWithDocument:=True
+      senao  Word.Selection.InlineShapes.AddPictureDirMedia+'\brasaorepublica.gse '
+             ,LinkToFile:=False, SaveWithDocument:=True
+      Word.Selection.TypeParagraph 
+      Word.Selection.TypeText'MINISTÉRIO DA DEFESA'
+      Word.Selection.TypeParagraph 
+      Word.Selection.TypeText'EXÉRCITO BRASILEIRO'
+      Word.Selection.TypeParagraph 
+      Word.Selection.TypeText'DECEx     -     DEPA'
+      Word.Selection.TypeParagraph 
+      Word.Selection.TypeTextMaiusculaListBox1.Items[8]
+      Word.Selection.TypeParagraph 
+      //
+      Word.Selection.Font.Bold := 0  Word.Selection.Font.Size := 12 
+      NrLin := 1  NrCol := 3 
+      //
+      Word.Selection.TypeParagraph 
+      Word.Selection.TypeText'FICHA DE ORIENTAÇÃO AOS ALUNOS'
+      Word.Selection.TypeParagraph  Word.Selection.TypeParagraph 
+      se  RadioButtonSerFO.Checked
+      faça  Word.Selection.TypeTextDM. .FieldByName'descrserie'.AsString+
+              ' ano - '+DM. .FieldByName'descrdisc'.AsString+' - Prof: '+
+              DM. .FieldByName'nomeguerra'.AsString
+      senao   Word.Selection.TypeTextDM. .FieldByName'descrniving'.AsString+
+              ' - '+DM. .FieldByName'descrdisc'.AsString+' - '+
+              DM. .FieldByName'nomeguerra'.AsString
+      // posto grad se militar
+      DM..Close  DM.. 
+      DM.select p.descrred from pess_mil m, post_grad p where '+
+         'm.nrpostgrad=p.nrpostgrad and m.nr='+IntToStrDM. .FieldByName'nrpess'.AsInteger
+      DM. 
+      se  not DM..Eof
+      faça  Word.Selection.TypeText' - '+DM..FieldByName'descrred'.AsString
+      Word.Selection.TypeParagraph 
+      Word.Selection.TypeText'Data da Prova: '+DM. .FieldByName'data'.AsString+' - '+
+         DM. .FieldByName'prova'.AsString
+      se  DM. .FieldByName'prova'.AsString<>'PRF'
+      faça  inicio
+           se  DM. .FieldByName'chamada'.AsString<>''
+           faça  Word.Selection.TypeText' - '+DM. .FieldByName'chamada'.AsString+'ª Chamada'
+           fim
+      Word.Selection.TypeText' - Duração: '+DM. .FieldByName'duracao'.AsString
+      Word.Selection.TypeParagraph  Word.Selection.TypeParagraph 
+      //
+      Word.Selection.ParagraphFormat.Alignment := 0 
+      Word.Selection.Font.Size := 10 
+      Word.Selection.Font.Bold := 1 
+      Word.Selection.TypeText'1. Orientação aos Alunos: '
+      Word.Selection.TypeParagraph 
+      Word.Selection.Font.Bold := 0 
+      Word.Selection.TypeTextDM. .FieldByName'orient'.Value
+      Word.Selection.TypeParagraph  Word.Selection.TypeParagraph 
+      Word.Selection.Font.Bold := 1 
+      Word.Selection.TypeText'2. Material: '
+      Word.Selection.TypeParagraph 
+      Word.Selection.Font.Bold := 0 
+      Word.Selection.TypeTextDM. .FieldByName'material'.AsString
+      Word.Selection.TypeParagraph  Word.Selection.TypeParagraph 
+      Word.Selection.Font.Bold := 1 
+      Word.Selection.TypeText'3. Não Utilizar: '
+      Word.Selection.TypeParagraph 
+      Word.Selection.Font.Bold := 0 
+      Word.Selection.TypeTextDM. .FieldByName'naoutilizar'.AsString
+      Word.Selection.TypeParagraph  Word.Selection.TypeParagraph 
+      Word.Selection.Font.Bold := 1 
+      Word.Selection.TypeText'4. Observação: '
+      Word.Selection.TypeParagraph 
+      Word.Selection.Font.Bold := 0 
+      Word.Selection.TypeTextDM. .FieldByName'obs'.AsString
+      Word.Selection.TypeParagraph  Word.Selection.TypeParagraph 
+      Word.Selection.Font.Bold := 1 
+      Word.Selection.TypeText'5. Questões: '
+      //
+      Word.Selection.TypeParagraph  Word.Selection.TypeParagraph 
+      Word.Selection.TypeText'Objeto do conhecimento Descrição Fonte de Consulta'
+      Word.Selection.TypeParagraph 
+      //
+      DM. .First 
+      while not DM. .eof do
+      inicio
+         incNrLin
+         Word.Selection.Font.Bold := 0 
+         Word.Selection.TypeTextDM. .FieldByName'assunto'.AsString+' '+
+            DM. .FieldByName'descricao'.AsString+' '+
+            DM. .FieldByName'fontecons'.AsString
+         Word.Selection.TypeParagraph 
+         DM. .Next 
+      fim
+      //
+      Word.Selection.MoveUpUnit:=wdParagraph, Count:=nrLin, Extend:=wdExtend
+      Word.Selection.ConvertToTableSeparator:=wdSeparateByCommas,NumColumns:=nrCol, NumRows:=nrLin
+      Word.Selection.MoveDownUnit:=wdLine, Count:=2
+      Word.Selection.MoveDownUnit:=wdLine, Count:=2
+      Word.Selection.TypeParagraph  Word.Selection.TypeParagraph 
+      Word.Selection.TypeText''
+//      Word.Quit 
+   finally
+//      Word := Unassigned 
+   fim
+fim
+
+  TFGrausProf.PrintConsGraus 
+inicio
+   Application.CreateFormTFRelConsNotas, FRelConsNotas
+   FRelConsNotas.QRLabelCab.Caption := MaiusculaListBox1.Items[8]
+   FRelConsNotas.QRLabel5.caption := 'Relação de Notas - '+AuxDescrAno 
+   FRelConsNotas.QRLabel14.caption := '' 
+   se   ComboBoxSerieCons <>''
+   faça  inicio
+        se  FRelConsNotas.QRLabel14.caption<>''
+        faça  FRelConsNotas.QRLabel14.caption := FRelConsNotas.QRLabel14.caption+' - ' 
+        FRelConsNotas.QRLabel14.caption := FRelConsNotas.QRLabel14.caption +
+         ComboBoxSerieCons +' Série' 
+        fim
+   se   ComboBoxTurmaCons <>''
+   faça  inicio
+        se  FRelConsNotas.QRLabel14.caption<>''
+        faça  FRelConsNotas.QRLabel14.caption := FRelConsNotas.QRLabel14.caption+' - ' 
+        FRelConsNotas.QRLabel14.caption := FRelConsNotas.QRLabel14.caption +
+           'Turma '+ ComboBoxTurmaCons  
+        fim
+   se   ComboBoxTurIngCons <>''
+   faça  inicio
+        se  FRelConsNotas.QRLabel14.caption<>''
+        faça  FRelConsNotas.QRLabel14.caption := FRelConsNotas.QRLabel14.caption+' - ' 
+        FRelConsNotas.QRLabel14.caption := FRelConsNotas.QRLabel14.caption +
+         ComboBoxTurIngCons  
+        fim
+   se  ComboBoxBimestreCons <>''
+   faça  inicio
+        se  FRelConsNotas.QRLabel14.caption<>''
+        faça  FRelConsNotas.QRLabel14.caption := FRelConsNotas.QRLabel14.caption+' - ' 
+        FRelConsNotas.QRLabel14.caption := FRelConsNotas.QRLabel14.caption +
+           ComboBoxBimestreCons +' Trimestre' 
+        fim
+   FRelConsNotas.QRLabel14.caption := FRelConsNotas.QRLabel14.caption +' - '+
+        ComboBoxProvaCons +' - '+ ComboBoxDiscCons  
+   se  Edit7 <>'' and Edit7 <>'0'
+   faça  inicio
+        se  RadioButton14.Checked
+        faça  FRelConsNotas.QRLabel14.caption := FRelConsNotas.QRLabel14.caption +' '+
+                ' - Alunos c/ Grau Acima de '+Edit7 
+        senao  FRelConsNotas.QRLabel14.caption := FRelConsNotas.QRLabel14.caption +' '+
+                 ' - Alunos c/ Grau Abaixo de '+Edit7  
+        fim
+   FRelConsNotas.QRLabel10.caption :=
+       'Total de Alunos: '+IntToStrDM.QryGrdNotas.RecordCount
+   se   ComboBoxProvaCons ='NP'
+   faça  inicio
+        FRelConsNotas.QRLabel9.Enabled  := true  FRelConsNotas.QRLabelMencao.Enabled := true 
+        end
+   senao  inicio
+        FRelConsNotas.QRLabel9.Enabled  := false  FRelConsNotas.QRLabelMencao.Enabled := false 
+        fim
+   FRelConsNotas.QRRelConsNotas.preview 
+   FRelConsNotas.Free 
+fim
+
+  TFGrausProf.PrintContProg 
+inicio
+   Application.CreateFormTFRelContProg, FRelContProg
+   FRelContProg.QRLabelCab.Caption := MaiusculaListBox1.Items[8]
+   FRelContProg.QRLabel5.caption := 'Relação de Conteúdos Programáticos - '+AuxDescrAno 
+   FRelContProg.QRLabel14.caption := '' 
+   se  RadioButton4.Checked
+   faça  inicio
+        FRelContProg.QRDBText6.Enabled := false  FRelContProg.QRDBText3.Enabled := true 
+        end
+   senao  inicio
+        FRelContProg.QRDBText6.Enabled := true  FRelContProg.QRDBText3.Enabled := false 
+        fim
+   se   ComboBoxSerContProg <>''
+   faça  inicio
+        se  FRelContProg.QRLabel14.caption<>''
+        faça  FRelContProg.QRLabel14.caption := FRelContProg.QRLabel14.caption+' - ' 
+        FRelContProg.QRLabel14.caption := FRelContProg.QRLabel14.caption +
+         ComboBoxSerContProg +' Ano' 
+        fim
+   se   ComboBoxTurContProg <>''
+   faça  inicio
+        se  FRelContProg.QRLabel14.caption<>''
+        faça  FRelContProg.QRLabel14.caption := FRelContProg.QRLabel14.caption+' - ' 
+        FRelContProg.QRLabel14.caption := FRelContProg.QRLabel14.caption +
+           'Turma '+ ComboBoxTurContProg  
+        fim
+   se   ComboBoxTurIngContProg <>''
+   faça  inicio
+        se  FRelContProg.QRLabel14.caption<>''
+        faça  FRelContProg.QRLabel14.caption := FRelContProg.QRLabel14.caption+' - ' 
+        FRelContProg.QRLabel14.caption := FRelContProg.QRLabel14.caption +
+         ComboBoxTurIngContProg  
+        fim
+   se   ComboBoxDiscContProg <>''
+   faça  FRelContProg.QRLabel14.caption := FRelContProg.QRLabel14.caption +' - '+
+            ComboBoxDiscContProg  
+   se  CheckBox12.Checked
+   faça  FRelContProg.QRLabel14.caption := FRelContProg.QRLabel14.caption +
+           ' - Período de: '+DateToStrDateTimePickerDtInic.Date+ ' até '+DateToStrDateTimePickerDtTerm.Date
+   FRelContProg.QRLabel10.caption :=
+       'Total de Registros: '+IntToStrDM.QryGrdContProg.RecordCount
+   FRelContProg.QRRelContProg.preview 
+   FRelContProg.Free 
+fim
+
+
+  TFGrausProf.ActionImprimirExecuteSender: TObject
+inicio
+  case a Aba of
+     1:PrintConsGraus 
+     2:PrintAbst 
+     4:PrintFicOr 
+     5:PrintDiario 
+     6:PrintContProg 
+     7:PrintAps 
+   fim
+fim
+
+  TFGrausProf.ActionSairExecuteSender: TObject
+inicio
+   FGrausProf.Close 
+fim
+
+  TFGrausProf.AcCopiarWordNewDocExecuteSender: TObject
+inicio
+   case a Aba of
+      1:PrintConsNotasWord 
+      6:PrintContProgWord 
+   fim
+fim
+
+  TFGrausProf.PrintConsNotasWord 
+var
+  S, Lang: string 
+  MSWord: Variant 
+  L: Integer 
+inicio
+  try
+    MsWord := CreateOleObject'Word.Basic'
+  except
+    ShowMessage'Microsoft Word não pode ser inicializado!'
+    Exit 
+  fim
+  Lang := MsWord.AppInfoInteger16
+  with DM do
+  inicio
+     QryGrdNotas.First 
+     L := 1 
+     // Cabecalho
+     S := 'Nome'+ListSeparator+'Nome de Guerra'+ListSeparator+'Número'+ListSeparator+'Grau'+#13 
+     while not QryGrdNotas.EOF do
+     inicio
+        S := S + QryGrdNotas.FieldByName'NOME'.AsString+ListSeparator +
+                 QryGrdNotas.FieldByName'NOMEGUERRA'.AsString+ListSeparator +
+                 QryGrdNotas.FieldByName'NUMERO'.AsString+ListSeparator +
+                 FormatFloat'#0.0',QryGrdNotas.FieldByName'GRAU'.AsFloat + #13 
+        IncL
+        QryGrdNotas.Next 
+      fim
+      MsWord.AppShow 
+      MSWord.FileNew 
+      MSWord.InsertS
+      MSWord.LineUpL*2, 1
+      MSWord ToTableConvertFrom := 2, NumColumns := 4
+  fim
+fim
+
+  TFGrausProf.PrintContProgWord 
+var
+  S, Lang: string 
+  MSWord: Variant 
+  L: Integer 
+inicio
+  try
+    MsWord := CreateOleObject'Word.Basic'
+  except
+    ShowMessage'Microsoft Word não pode ser inicializado!'
+    Exit 
+  fim
+  Lang := MsWord.AppInfoInteger16
+  with DM do
+  inicio
+     QryGrdContProg.First 
+     L := 1 
+     // Cabecalho
+     S := 'Turma'+ListSeparator+'Trimestre'+ListSeparator+'Data'+ListSeparator+'Descrição'+#13 
+     while not QryGrdContProg.EOF do
+     inicio
+        se  RadioButton4.Checked
+        faça  S := S + QryGrdContProg.FieldByName'descrturma'.AsString+ListSeparator
+        senao  S := S + QryGrdContProg.FieldByName'descrturing'.AsString+ListSeparator 
+        S := S + QryGrdContProg.FieldByName'descrbimestre'.AsString+ListSeparator +
+           QryGrdContProg.FieldByName'data'.AsString+ListSeparator +
+           QryGrdContProg.FieldByName'texto'.AsString+ #13 
+        IncL
+        QryGrdContProg.Next 
+      fim
+      MsWord.AppShow 
+      MSWord.FileNew 
+      MSWord.InsertS
+      MSWord.LineUpL*2, 1
+      MSWord ToTableConvertFrom := 2, NumColumns :=4
+  fim
+fim
+
+  TFGrausProf.BitBtn2ClickSender: TObject
+inicio
+   with DM do
+   inicio
+      se  ComboBoxBimestreCons =''
+      faça  AuxBim := 5 senao  AuxBim := StrToIntComboBoxBimestreCons [1]
+      .Close  . 
+      select altgraus1,altgraus1apr,altgraus2,altgraus2apr,altgraus3,altgraus3apr,altgraus4,altgrauspr from sistema'
+      
+      se  AuxBim<4
+      faça  inicio
+           se  .FieldByName'altgraus'+IntToStrAuxBim.AsString='S' and  ComboBoxProvaCons <>'APR'
+           faça  ExcluiGraus
+           senao  se  .FieldByName'altgraus'+IntToStrAuxBim+'apr'.AsString='S' and  ComboBoxProvaCons ='APR'
+                faça  ExcluiGraus
+                senao  ShowMessage'Período Inválido para Alteração de Graus!'+#13+
+                     'Para Alteração de Graus, entre em contato com a STE!'
+           end
+      senao  inicio
+           se  AuxBim=4
+           faça  inicio
+                se  .FieldByName'altgraus'+IntToStrAuxBim.AsString='S' and  ComboBoxProvaCons <>'APR'
+                faça  ExcluiGraus
+                senao  ShowMessage'Período Inválido para Alteração de Graus!'+#13+
+                    'Para Alteração de Graus, entre em contato com a STE!'
+                end
+           senao  se  AuxBim=5
+                faça  inicio
+                     se  .FieldByName'altgrauspr'.AsString='S' and  ComboBoxProvaCons ='PR'
+                     faça  ExcluiGraus
+                     senao  ShowMessage'Período Inválido para Alteração de Graus!'+#13+
+                         'Para Alteração de Graus, entre em contato com a STE!'
+                     end
+                senao  se  AuxBim=6 faça  ExcluiGraus 
+           fim
+   fim
+fim
+
+  TFGrausProf.ExcluiGraus 
+var TextoMsg:string 
+inicio
+   with DM do
+   inicio
+      se  TrimEdit8 =''
+      faça  inicio
+           TextoMsg := '' 
+           se   ComboBoxSerieCons <>''
+           faça  TextoMsg := 'Serão excluídos os graus da '+ ComboBoxSerieCons +' Série' 
+           se  ComboBoxTurmaCons <>''
+           faça  TextoMsg := TextoMsg + ' - Turma '+  ComboBoxTurmaCons  
+            se  ComboBoxNivIngCons <>''
+           faça  TextoMsg := 'Serão excluídos os graus de '+ ComboBoxNivIngCons  
+           se  ComboBoxTurIngCons <>''
+           faça  TextoMsg := TextoMsg + ' - Turma '+  ComboBoxTurIngCons  
+           se  not ComboBoxBimestreCons ='PR' or ComboBoxBimestreCons ='CC'
+           faça  TextoMsg := TextoMsg + ' - '+ComboBoxBimestreCons +' Trimestre ' 
+           TextoMsg := TextoMsg + ' - '+ ComboBoxProvaCons + ' - '+ ComboBoxDiscCons  
+           se  trimEdit7 <>'' and Edit7 <>'0'
+           faça  inicio
+                se  RadioButton14.Checked faça  TextoMsg := TextoMsg + ' - Acima de '+Edit7  
+                se  RadioButton15.Checked faça  TextoMsg := TextoMsg + ' - Abaixo de '+Edit7  
+                fim
+           TextoMsg := TextoMsg + '!'+#13 
+           TextoMsg := TextoMsg + 'Confirma exclusão de TODOS esses registros?' 
+           se  MessageDlgTextoMsg,mtConfirmation, [mbYes, mbNo], 0 = mrYes
+           faça  inicio
+                Exclui LoadConsulta  ShowMessage'Graus excluídos!'
+                fim
+           end
+      senao  inicio
+           se  not ComboBoxBimestreCons ='PR' or ComboBoxBimestreCons ='CC'
+           faça  TextoMsg := 'Será excluído o grau de '+ ComboBoxProvaCons +' - '+
+              ComboBoxBimestreCons +' Trimestre - '+ ComboBoxDiscCons +
+              ' do aluno nro '+Edit8 +'!'+#13
+           senao  TextoMsg := 'Será excluído o grau de '+ ComboBoxProvaCons +' - '+
+               ComboBoxDiscCons +
+              ' do aluno nro '+Edit8 +'!'+#13 
+           TextoMsg := TextoMsg + 'Confirma exclusão desse registro?' 
+           se  MessageDlgTextoMsg,mtConfirmation, [mbYes, mbNo], 0 = mrYes
+           faça  inicio
+                Exclui LoadConsulta 
+                fim
+           fim
+   fim
+fim
+
+  TFGrausProf.Exclui 
+inicio
+   se  trimComboBoxBimestreCons =''
+   faça  inicio
+        se   ComboBoxProvaCons ='PR' faça  AuxBim := 5 
+        se   ComboBoxProvaCons ='CC' faça  AuxBim := 6 
+        end
+   senao  AuxBim := StrToIntComboBoxBimestreCons [1]
+   //
+   AuxTexto := 'delete from notas where bimestre='+IntToStrAuxBim+
+      ' and  nrtpaval='+ ComboBoxProvaCons+
+      ' and nrbase='+DM.QryGrdNotas.FieldByName'NRBASE'.AsString 
+   se  trimEdit7 <>''
+   faça  inicio
+        se  RadioButton14.Checked faça  AuxTexto := AuxTexto + ' and float8grau>='+Edit7 +'' 
+        se  RadioButton15.Checked faça  AuxTexto := AuxTexto + ' and float8grau< '+Edit7 +'' 
+        fim
+   AuxTexto := AuxTexto + ' and nrmat in select nrmat from matriculas m, pessoas p, pess_alu a '+
+      ' where m.nrpess=p.nr and p.nr=a.nr and m.nrano='+IntToStrAuxNrAno
+   se  Edit8 <>''
+   faça  AuxTexto := AuxTexto + ' and a.numero='+#39+Edit8 +#39
+   senao  inicio
+        se  ComboBoxSerieCons <>''
+        faça  AuxTexto := AuxTexto + ' and m.nrserie='+  ComboBoxSerieCons
+        se  ComboBoxTurmaCons <>''
+        faça  AuxTexto := AuxTexto + ' and m.nrturma='+  ComboBoxTurmaCons
+        se  ComboBoxNivIngCons <>''
+        faça  AuxTexto := AuxTexto + ' and m.nrniv='+  ComboBoxNivIngCons
+        se  ComboBoxTurIngCons <>''
+        faça  inicio
+             se  ListBox1.Items[7]='CMS' and AuxNrAno>=41 and
+                 ComboBoxNivIngCons ='LEM3ANO'   // TESTE CMS 3o ANO 2010
+             faça  inicio
+                  se  Copy ComboBoxTurIngCons ,1,3='ING'
+                  faça  AuxTexto := AuxTexto + ' and m.nrturing='+  ComboBoxTurIngCons
+                  se  Copy ComboBoxTurIngCons ,1,3='ESP'
+                  faça  AuxTexto := AuxTexto + ' and m.nrturing2='+  ComboBoxTurIngCons
+                  end
+             senao  AuxTexto := AuxTexto + ' and m.nrturing='+  ComboBoxTurIngCons
+             fim
+        //AuxTexto := AuxTexto + ' and m.nrturing='+  ComboBoxTurIngCons
+        fim
+    AuxTexto := AuxTexto + '' 
+    DM..Close  DM..  DM..SQL.AddAuxTexto DM. 
+fim
+
+  TFGrausProf.BitBtn6ClickSender: TObject
+inicio
+   TipoOper :='I'  FCadNotas.ShowModal 
+fim
+
+  TFGrausProf.BitBtn7ClickSender: TObject
+inicio
+    se  MessageDlg'Esta operação irá excluir a nota de aula selecionada'+#13+
+       'e as turmas associadas a esse arquivo.'+#13+
+       'Confirma Exclusão da Nota de Aula?',mtConfirmation, [mbYes, mbNo], 0 = mrYes
+    faça  inicio
+         AuxNr :=  DM.QryGrdNotasAula.FieldByName'nr_nota_aula'.AsInteger 
+         nomearq := DM.QryGrdNotasAula.FieldByName'nomefisico'.AsString 
+         DeleteFilePCharFGrausProf.DirOLE+'\NotasAula\'+nomearq
+         DM..Close  DM.. 
+         DM.DELETE FROM notasaulatur WHERE nr_nota_aula='+
+            DM.QryGrdNotasAula.FieldByName'nr_nota_aula'.AsString
+         DM. 
+         DM..Close  DM.. 
+         DM.DELETE FROM notasaula WHERE nr_nota_aula='+
+            DM.QryGrdNotasAula.FieldByName'nr_nota_aula'.AsString
+         DM. 
+         LoadNotasAula 
+         fim
+fim
+
+
+  TFGrausProf.BitBtnExcFOClickSender: TObject
+inicio
+ se  MessageDlg'Confirma Exclusão da Ficha de Orientação?',mtConfirmation, [mbYes, mbNo], 0 = mrYes
+  faça  inicio
+       DM..Close  DM.. 
+       DM.DELETE FROM itfichaorient WHERE nrficor='+
+          DM. .fieldbyname'nrficor'.AsString
+       DM. 
+       DM..Close  DM.. 
+       DM.DELETE FROM fichaorient WHERE nrficor='+
+          DM. .fieldbyname'nrficor'.AsString
+       DM. 
+       LoadFicOr 
+       fim
+fim
+
+
+  TFGrausProf.BitBtnExcItemFOClickSender: TObject
+inicio
+  se  MessageDlg'Confirma Exclusão da Questão/Item?',mtConfirmation, [mbYes, mbNo], 0 = mrYes
+  faça  inicio
+       DM..Close  DM.. 
+       DM.DELETE FROM itfichaorient WHERE nritficor='+
+          DM. .fieldbyname'nritficor'.AsString
+       DM. 
+       LoadItFicOrDM. .fieldbyname'nrficor'.AsInteger
+       fim
+fim
+
+
+  TFGrausProf.BitBtn5ClickSender: TObject
+inicio
+   tipoVI := 1 
+   se   ComboBoxProvaEnt ='APR' faça  tipoVI := 2 
+   se   ComboBoxProvaEnt ='NP'  faça  // tipoVI := 3 
+   inicio
+        se   ComboBoxDiscEnt ='Educação Física' or
+           Copy ComboBoxDiscEnt ,1,4='Arte'
+        faça  tipoVI := 3 
+        fim
+
+   FCadVIs.showmodal 
+   Tp := 'P' 
+   //se  entrouPlanVIs faça  GravaNotas 
+fim
+
+
+
+  TFGrausProf.BitBtn12ClickSender: TObject
+var j:integer 
+inicio
+   // limpagrid
+   for LinAtual := 1 to StringGrid2.RowCount-1 do
+      for j := 2 to 71 do StringGrid2.Cells[j, LinAtual] := '.' 
+   StringGrid2.Cells[1,0] :=  '                       Dias Letivos ->' 
+   //Statusbar9.Panels[0]  := ''  Edit10  := '' 
+   //LoadDiar 
+fim
+
+  TFGrausProf.BitBtn8ClickSender: TObject
+var AuxTexto:string 
+    AuxNrDiariofaltas,i,AuxNrMat,NumAlu:integer 
+    UnidProgress,ValProgress:real 
+inicio
+   With DM do
+   inicio
+      ProgressBar2.Visible := True  ProgressBar2.Repaint 
+      ProgressBar2.Position := 0 
+      NumAlu := StringGrid2.RowCount-1 
+      se  NumAlu>0
+      faça  UnidProgress := 100/NumAlu  senao  UnidProgress := 100 
+      ValProgress := 0  ProgressBar1.Position := 1 
+      se  ComboBoxBimestreDiar [1]='P'
+      faça  AuxBim := 9
+      senao  inicio
+           AuxBim := StrToIntComboBoxBimestreDiar [1]
+           se  CheckBox3.Checked faça  AuxBim := AuxBim + 4 
+           fim
+      BitBtn9.Enabled := true 
+      // apaga diario
+      se  not TemFaltas
+      faça  inicio
+           se  RadioButtonSerDiar.Checked
+           faça  inicio
+                AuxTexto := 'delete from diariofaltas where nrdiarhead in select nrdiarhead '+
+                   ' from diariohead where nrano='+IntToStrAuxNrAno+' and bimestre='+IntToStrAuxBim+' and nrserie='+
+                    ComboBoxSerieDiar+' and nrdisc='+ ComboBoxDiscDiar
+                se   ComboBoxTurDiar <>''
+                faça  AuxTexto := AuxTexto + ' and nrturma='+ ComboBoxTurDiar
+                AuxTexto := AuxTexto + '' 
+       .SQL.AddAuxTexto  
+                AuxTexto := 'delete from diariohead where nrano='+IntToStrAuxNrAno+' and bimestre='+IntToStrAuxBim+' and nrserie='+
+                    ComboBoxSerieDiar+' and nrdisc='+ ComboBoxDiscDiar
+                se   ComboBoxTurDiar <>''
+                faça  AuxTexto := AuxTexto + ' and nrturma='+ ComboBoxTurDiar
+       .SQL.AddAuxTexto  
+                end
+           senao  inicio
+                AuxTexto := 'delete from diariofaltas where nrdiarhead in select nrdiarhead '+
+                   ' from diariohead where nrano='+IntToStrAuxNrAno+' and bimestre='+IntToStrAuxBim+' and nrniv='+
+                    ComboBoxNivIngDiar+' and nrdisc='+ ComboBoxDiscDiar
+                se   ComboBoxTurIngDiar <>''
+                faça  AuxTexto := AuxTexto + ' and nrturing='+ ComboBoxTurIngDiar
+                AuxTexto := AuxTexto + '' 
+       .SQL.AddAuxTexto  
+                AuxTexto := 'delete from diariohead where nrano='+IntToStrAuxNrAno+' and bimestre='+IntToStrAuxBim+' and nrniv='+
+                    ComboBoxNivIngDiar+' and nrdisc='+ ComboBoxDiscDiar
+                se   ComboBoxTurIngDiar <>''
+                faça  AuxTexto := AuxTexto + ' and nrturing='+ ComboBoxTurIngDiar
+       .SQL.AddAuxTexto  
+                fim
+
+           // insere head
+ 
+           select maxnrdiarhead as maxdiar from diariohead'
+           
+           AuxNrdiarhead := .FieldByName'maxdiar'.AsInteger +1 
+           se  RadioButtonSerDiar.Checked
+           faça  inicio
+                AuxTexto := 'insert into diariohead nrdiarhead,nrano,bimestre,nrserie,nrdisc,meses,nrturma,'+
+                   'd1,d2,d3,d4,d5,d6,d7,d8,d9,d10,d11,d12,d13,d14,d15,d16,d17,d18,d19,d20,'+
+                   'd21,d22,d23,d24,d25,d26,d27,d28,d29,d30,d31,d32,d33,d34,d35,d36,d37,d38,d39,d40,'+
+                   'd41,d42,d43,d44,d45,d46,d47,d48,d49,d50,d51,d52,d53,d54,d55,d56,d57,d58,d59,d60,'+
+                   'd61,d62,d63,d64,d65,d66,d67,d68,d69,d70 values '+IntToStrAuxNrdiarhead+','+
+                   IntToStrAuxNrAno+','+IntToStrAuxBim+','+
+                    ComboBoxSerieDiar+','+ ComboBoxDiscDiar+','+
+                   #39+Edit1 +#39+',' 
+                se   ComboBoxTurDiar <>''
+                faça  AuxTexto := AuxTexto +  ComboBoxTurDiar
+                senao  AuxTexto := AuxTexto + 'null' 
+                end
+           senao  inicio
+                AuxTexto := 'insert into diariohead nrdiarhead,nrano,bimestre,nrniv,nrdisc,meses,nrturing,'+
+                   'd1,d2,d3,d4,d5,d6,d7,d8,d9,d10,d11,d12,d13,d14,d15,d16,d17,d18,d19,d20,'+
+                   'd21,d22,d23,d24,d25,d26,d27,d28,d29,d30,d31,d32,d33,d34,d35,d36,d37,d38,d39,d40,'+
+                   'd41,d42,d43,d44,d45,d46,d47,d48,d49,d50,d51,d52,d53,d54,d55,d56,d57,d58,d59,d60,'+
+                   'd61,d62,d63,d64,d65,d66,d67,d68,d69,d70 values '+IntToStrAuxNrdiarhead+','+
+                   IntToStrAuxNrAno+','+IntToStrAuxBim+','+
+                    ComboBoxNivIngDiar+','+ ComboBoxDiscDiar+','+
+                   #39+Edit1 +#39+',' 
+                se   ComboBoxTurIngDiar <>''
+                faça  AuxTexto := AuxTexto +  ComboBoxTurIngDiar   // correto
+                senao  AuxTexto := AuxTexto + 'null' 
+                fim
+           LinAtual := 0 
+           for i := 2 to 71 do
+           inicio
+              se  StringGrid2.Cells[i, LinAtual]<>''
+              faça  AuxTexto := AuxTexto +','+#39+StringGrid2.Cells[i, LinAtual]+#39
+              senao  AuxTexto := AuxTexto +',null'
+           fim
+           AuxTexto := AuxTexto +'' 
+  .SQL.AddAuxTexto  
+            // insere faltas
+           incLinAtual
+           while LinAtual<=StringGrid2.RowCount-1 do
+           inicio
+              ValProgress := ValProgress + UnidProgress 
+              ProgressBar2.Position := InteiroValProgress
+              //  busca nrmat
+              AuxTexto := 'select nr from pess_alu where numero='+#39+TrimStringGrid2.Cells[0, LinAtual]+#39+
+                 ' and nr in select nrpess from matriculas where nrano='+IntToStrAuxNrAno+'' 
+     .SQL.AddAuxTexto 
+              se  not .Eof
+              faça  inicio
+                   AuxNr :=  .FieldByName'nr'.AsInteger 
+         
+                   select nrmat from matriculas where nrpess='+IntToStrAuxNr+
+                      ' and nrano='+IntToStrAuxNrAno
+                   
+                   se  not .Eof
+                   faça  inicio
+                        AuxNrMat := .FieldByName'nrmat'.AsInteger 
+                        //
+              
+                        select maxnrdiarfaltas as maxdiar from diariofaltas'
+                        
+                        AuxNrdiariofaltas := .FieldByName'maxdiar'.AsInteger +1 
+                        AuxTexto := 'insert into diariofaltas nrdiarfaltas,nrdiarhead,nrmat,'+
+                           'cx1,cx2,cx3,cx4,cx5,cx6,cx7,cx8,cx9,cx10,cx11,cx12,cx13,cx14,cx15,cx16,cx17,cx18,cx19,cx20,'+
+                           'cx21,cx22,cx23,cx24,cx25,cx26,cx27,cx28,cx29,cx30,cx31,cx32,cx33,cx34,cx35,cx36,cx37,cx38,cx39,cx40,'+
+                           'cx41,cx42,cx43,cx44,cx45,cx46,cx47,cx48,cx49,cx50,cx51,cx52,cx53,cx54,cx55,cx56,cx57,cx58,cx59,cx60,'+
+                           'cx61,cx62,cx63,cx64,cx65,cx66,cx67,cx68,cx69,cx70 values '+
+                           IntToStrAuxNrdiariofaltas+','+IntToStrAuxNrdiarhead+','+
+                           IntToStrAuxNrMat
+                        for i := 2 to 71 do
+                        inicio
+                           se  StringGrid2.Cells[i, LinAtual]<>''
+                           faça  inicio
+                                se  StringGrid2.Cells[i, LinAtual]='.' or StringGrid2.Cells[i, LinAtual]=''
+                                faça  AuxTexto := AuxTexto +','+#39+'.'+#39
+                                senao  AuxTexto := AuxTexto +','+#39+CopyStringGrid2.Cells[i, LinAtual],1,1+#39
+                                end
+                           senao  AuxTexto := AuxTexto +','+#39+'.'+#39
+                        fim
+                        AuxTexto := AuxTexto +'' 
+               .SQL.AddAuxTexto  
+                        fim
+                   fim
+              incLinAtual
+           fim
+           end
+      senao  inicio
+           se  RadioButtonSerDiar.Checked
+           faça  inicio
+                AuxTexto := 'delete from diariofaltas where nrdiarhead in select nrdiarhead '+
+                   ' from diariohead where nrano='+IntToStrAuxNrAno+' and bimestre='+IntToStrAuxBim+' and nrserie='+
+                    ComboBoxSerieDiar+' and nrdisc='+ ComboBoxDiscDiar
+                se   ComboBoxTurDiar <>''
+                faça  AuxTexto := AuxTexto + ' and nrturma='+ ComboBoxTurDiar
+                AuxTexto := AuxTexto + '' 
+       .SQL.AddAuxTexto  
+                fim
+           // erro???
+           se  not RadioButtonSerDiar.Checked
+           faça  inicio
+                AuxTexto := 'delete from diariofaltas where nrdiarhead in select nrdiarhead '+
+                   ' from diariohead where nrano='+IntToStrAuxNrAno+' and bimestre='+IntToStrAuxBim+' and nrniv='+
+                    ComboBoxNivIngDiar+' and nrdisc='+ ComboBoxDiscDiar
+                se   ComboBoxTurIngDiar <>''
+                faça  AuxTexto := AuxTexto + ' and nrturing='+ ComboBoxTurIngDiar
+                AuxTexto := AuxTexto + '' 
+       .SQL.AddAuxTexto  
+                fim
+
+           //
+           LinAtual := 0 
+           AuxTexto := 'update diariohead set meses='+#39+Edit1 +#39 
+           for i := 2 to 71 do
+           inicio
+              se  StringGrid2.Cells[i, LinAtual]<>''
+              faça  AuxTexto := AuxTexto +',d'+IntToStri-1+'='+#39+StringGrid2.Cells[i, LinAtual]+#39
+              senao  AuxTexto := AuxTexto +',d'+IntToStri-1+'=null' 
+           fim
+           AuxTexto := AuxTexto + ' where nrdiarhead='+IntToStrAuxNrdiarhead
+  .SQL.AddAuxTexto  
+            // insere faltas
+           incLinAtual
+           while LinAtual<=StringGrid2.RowCount-1 do
+           inicio
+              ValProgress := ValProgress + UnidProgress 
+              ProgressBar2.Position := InteiroValProgress
+              //  busca nrmat
+              AuxTexto := 'select nr from pess_alu where numero='+#39+TrimStringGrid2.Cells[0, LinAtual]+#39+
+                 ' and nr in select nrpess from matriculas where nrano='+IntToStrAuxNrAno+'' 
+     .SQL.AddAuxTexto 
+              se  not .Eof
+              faça  inicio
+                   AuxNr :=  .FieldByName'nr'.AsInteger 
+         
+                   select nrmat from matriculas where nrpess='+IntToStrAuxNr+
+                      ' and nrano='+IntToStrAuxNrAno
+                   
+                   se  not .Eof
+                   faça  inicio
+                        AuxNrMat := .FieldByName'nrmat'.AsInteger 
+                        //
+              
+                        select maxnrdiarfaltas as maxdiar from diariofaltas'
+                        
+                        AuxNrdiariofaltas := .FieldByName'maxdiar'.AsInteger +1 
+                        AuxTexto := 'insert into diariofaltas nrdiarfaltas,nrdiarhead,nrmat,'+
+                           'cx1,cx2,cx3,cx4,cx5,cx6,cx7,cx8,cx9,cx10,cx11,cx12,cx13,cx14,cx15,cx16,cx17,cx18,cx19,cx20,'+
+                           'cx21,cx22,cx23,cx24,cx25,cx26,cx27,cx28,cx29,cx30,cx31,cx32,cx33,cx34,cx35,cx36,cx37,cx38,cx39,cx40,'+
+                           'cx41,cx42,cx43,cx44,cx45,cx46,cx47,cx48,cx49,cx50,cx51,cx52,cx53,cx54,cx55,cx56,cx57,cx58,cx59,cx60,'+
+                           'cx61,cx62,cx63,cx64,cx65,cx66,cx67,cx68,cx69,cx70 values '+
+                           IntToStrAuxNrdiariofaltas+','+IntToStrAuxNrdiarhead+','+
+                           IntToStrAuxNrMat
+                        for i := 2 to 71 do
+                        inicio
+                           se  StringGrid2.Cells[i, LinAtual]<>''
+                           faça  inicio
+                                se  StringGrid2.Cells[i, LinAtual]='.' or StringGrid2.Cells[i, LinAtual]=''
+                                faça  AuxTexto := AuxTexto +','+#39+'.'+#39
+                                senao  AuxTexto := AuxTexto +','+#39+CopyStringGrid2.Cells[i, LinAtual],1,1+#39
+                                end
+                           senao  AuxTexto := AuxTexto +','+#39+'.'+#39
+                        fim
+                        AuxTexto := AuxTexto +'' 
+               .SQL.AddAuxTexto  
+                        {
+                        AuxTexto := 'update diariofaltas set ' 
+                        for i := 2 to 43 do
+                        inicio
+                           se  StringGrid2.Cells[i, LinAtual]<>''
+                           faça  AuxTexto := AuxTexto +'cx'+IntToStri-1+'='+#39+CopyStringGrid2.Cells[i, LinAtual],1,1+#39
+                           senao  AuxTexto := AuxTexto +'cx'+IntToStri-1+'=null' 
+                           se  i<43 faça  AuxTexto := AuxTexto + ',' 
+                        fim
+                        AuxTexto := AuxTexto +' where nrdiarhead='+IntToStrAuxNrdiarhead+
+                          ' and nrmat='+IntToStrAuxNrMat
+               .SQL.AddAuxTexto  }
+                        fim
+                   fim
+              incLinAtual
+           fim
+           fim
+      ProgressBar2.Position := 100  {100}
+      ShowMessage'Atualização do Diário Concluída!'
+      ProgressBar2.Visible := False 
+   fim
+fim
+
+  TFGrausProf.BitBtn16ClickSender: TObject
+VAR AuxNUm:integer 
+inicio
+   AuxNum := DM.QryGrdContProg.FieldByName'nrcontprog'.AsInteger 
+   se  MessageDlg'Confirma Exclusão do Conteúdo Programático?',mtConfirmation, [mbYes, mbNo], 0 = mrYes
+   faça  with DM do
+        inicio
+ 
+           delete from contprog where nrcontprog='+IntToStrAuxNum
+            
+           LoadContProg 
+        fim
+fim
+
+
+  TFGrausProf.QRCompositeReport1AddReportsSender: TObject
+inicio
+   QRCompositeReport1.Reports.Clear 
+   QRCompositeReport1.Reports.AddFRelDiarioAPR.QRRelDiarioAPR
+   se  TemContProg
+   faça  QRCompositeReport1.Reports.AddFRelDiarioVersoContProg.QRRelDiarioVersoContProg
+   senao  QRCompositeReport1.Reports.AddFRelDiarioVerso.QRRelDiarioVerso
+fim
+
+  TFGrausProf.BitBtn23ClickSender: TObject
+inicio
+  with DM do
+   inicio
+       .First 
+      Application.CreateFormTFRelReciboGraus3, FRelReciboGraus3
+      FRelReciboGraus3.QRLabelCab.Caption := FGrausProf.MaiusculaFGrausProf.ListBox1.Items[8]
+      FRelReciboGraus3.QRLabel5.caption := 'Recibo de Graus - '+AuxDescrAno+
+        ' - '+FGrausProf. ComboBoxDiscAps  
+      FRelReciboGraus3.QRLabel11.caption := 'Número de Alunos: '+IntToStr .RecordCount
+      se  FGrausProf.ListBox1.Items[7]='CMB'
+      faça  inicio
+            FRelReciboGraus3.QRLabel20.caption := '' 
+            FRelReciboGraus3.QRLabel6.caption := '' 
+            FRelReciboGraus3.QRLabelPeso1.caption  := '' 
+            FRelReciboGraus3.QRLabelPeso2.caption  := '' 
+            FRelReciboGraus3.QRLabelPeso3.caption  := '' 
+            FRelReciboGraus3.QRLabelPeso4.caption  := '' 
+            FRelReciboGraus3.QRLabelPeso5.caption  := '' 
+            FRelReciboGraus3.QRLabelPeso6.caption  := '' 
+            FRelReciboGraus3.QRLabelPeso7.caption  := '' 
+            FRelReciboGraus3.QRLabelPeso8.caption  := '' 
+            FRelReciboGraus3.QRLabelPeso9.caption  := '' 
+            FRelReciboGraus3.QRLabelPeso10.caption := '' 
+            FRelReciboGraus3.QRLabelPeso11.caption := '' 
+            FRelReciboGraus3.QRLabelPeso12.caption := '' 
+            FRelReciboGraus3.QRLabelPeso13.caption := '' 
+            FRelReciboGraus3.QRLabelPeso14.caption := '' 
+            FRelReciboGraus3.QRLabelPeso15.caption := '' 
+            FRelReciboGraus3.QRLabelPeso16.caption := '' 
+            FRelReciboGraus3.QRLabelPeso17.caption := '' 
+            FRelReciboGraus3.QRLabelPeso18.caption := '' 
+            end
+       senao  inicio
+            //se  RadioButton17.Checked
+            //faça 
+            FRelReciboGraus3.QRLabel20.caption := 'Cálculo por Médias' 
+            //senao  FRelReciboGraus3.QRLabel20.caption := 'Cálculo por Somatório' 
+            FRelReciboGraus3.QRLabelPeso1.caption  := Edit18  
+            FRelReciboGraus3.QRLabelPeso2.caption  := Edit19  
+            FRelReciboGraus3.QRLabelPeso3.caption  := Edit20  
+            FRelReciboGraus3.QRLabelPeso4.caption  := Edit21  
+            FRelReciboGraus3.QRLabelPeso5.caption  := Edit22  
+            FRelReciboGraus3.QRLabelPeso6.caption  := Edit23  
+            FRelReciboGraus3.QRLabelPeso7.caption  := Edit24  
+            FRelReciboGraus3.QRLabelPeso8.caption  := Edit25  
+            FRelReciboGraus3.QRLabelPeso9.caption  := Edit26  
+            FRelReciboGraus3.QRLabelPeso10.caption := Edit27  
+            FRelReciboGraus3.QRLabelPeso11.caption := Edit28  
+            FRelReciboGraus3.QRLabelPeso12.caption := Edit29  
+            FRelReciboGraus3.QRLabelPeso13.caption := Edit30  
+            FRelReciboGraus3.QRLabelPeso14.caption := Edit31  
+            FRelReciboGraus3.QRLabelPeso15.caption := Edit32  
+            FRelReciboGraus3.QRLabelPeso16.caption := Edit33  
+            FRelReciboGraus3.QRLabelPeso17.caption := Edit34  
+            FRelReciboGraus3.QRLabelPeso18.caption := Edit35  
+            fim
+      //
+      FRelReciboGraus3.QRLabel14.caption := '' 
+      //
+      se  FGrausProf. ComboBoxSerAps <>''
+      faça  inicio
+           se  FRelReciboGraus3.QRLabel14.caption<>''
+           faça  FRelReciboGraus3.QRLabel14.caption := FRelReciboGraus3.QRLabel14.caption+' - ' 
+           FRelReciboGraus3.QRLabel14.caption := FRelReciboGraus3.QRLabel14.caption +
+              FGrausProf. ComboBoxSerAps +' Ano' 
+           fim
+      se  FGrausProf. ComboBoxTurAps <>''
+      faça  inicio
+           se  FRelReciboGraus3.QRLabel14.caption<>''
+           faça  FRelReciboGraus3.QRLabel14.caption := FRelReciboGraus3.QRLabel14.caption+' - ' 
+           FRelReciboGraus3.QRLabel14.caption := FRelReciboGraus3.QRLabel14.caption +
+              'Turma '+FGrausProf. ComboBoxTurAps  
+           fim
+      se  FGrausProf. ComboBoxNivAps <>''
+      faça  inicio
+           se  FRelReciboGraus3.QRLabel14.caption<>''
+           faça  FRelReciboGraus3.QRLabel14.caption := FRelReciboGraus3.QRLabel14.caption+' - ' 
+           FRelReciboGraus3.QRLabel14.caption := FRelReciboGraus3.QRLabel14.caption +
+              FGrausProf. ComboBoxNivAps  
+           fim
+      se  FGrausProf. ComboBoxTurLEMAps <>''
+      faça  inicio
+           se  FRelReciboGraus3.QRLabel14.caption<>''
+           faça  FRelReciboGraus3.QRLabel14.caption := FRelReciboGraus3.QRLabel14.caption+' - ' 
+           FRelReciboGraus3.QRLabel14.caption := FRelReciboGraus3.QRLabel14.caption +
+              FGrausProf. ComboBoxTurLEMAps  
+           fim
+      se  FGrausProf.ComboBoxBimAps <>''
+      faça  inicio
+           se  FRelReciboGraus3.QRLabel14.caption<>''
+           faça  FRelReciboGraus3.QRLabel14.caption := FRelReciboGraus3.QRLabel14.caption+' - ' 
+           se   AuxNrAno>=47
+           faça  FRelReciboGraus3.QRLabel14.caption := FRelReciboGraus3.QRLabel14.caption +
+                   FGrausProf.ComboBoxBimAps +' Trimestre'
+           senao  FRelReciboGraus3.QRLabel14.caption := FRelReciboGraus3.QRLabel14.caption +
+                   FGrausProf.ComboBoxBimAps +' Bimestre' 
+           fim
+      FRelReciboGraus3.QRRelAps.preview 
+      FRelReciboGraus3.Free 
+   fim
+fim
+
+end.

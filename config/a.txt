@@ -1,0 +1,50 @@
+select origem,saldoAnt,credito,debito,saldo
+from (
+(select sum(credito)-sum(debito) from relGeral
+where dataCadastro < '2017-09-10' 
+
+
+from relGeral group by origem);
+
+
+Rodolpho123
+   - 27 nov 2012
+Colega,
+
+Veja se ajuda:
+#código
+SELECT SUM(credito) AS Entradas
+      ,SUM(debito) AS Saidas
+	  ,origem
+	  ,(SUM(credito) - SUM(debito)) AS Saldo
+	  
+		 
+FROM relGeral
+inner join 	(SELECT origem, (SUM(credito) - SUM(debito)) 
+	           FROM relGeral) Saldo_Anterior on Saldo_Anterior.origem < relGeral.origem 
+
+WHERE dataCadastro>= '2017-09-10' AND dataCadastro<='2017-09-10'
+GROUP BY origem;
+
+SELECT origem, DATE_FORMAT(datacadastro,'%d/%m/%Y') AS data,
+SUM(IF(cd = 0, debito, 0)) AS debito,
+SUM(IF(cd = 1, credito, 0)) AS credito,
+(SELECT SUM(IF(cd =1, credito, -debito)) FROM relGeral AS L2
+      WHERE DATE_FORMAT(relGeral.dataCadastro,'%Y%m') >=
+          DATE_FORMAT(L2.dataCadastro,'%Y%m') and
+          origem = relGeral.origem) AS saldo
+FROM relGeral 
+GROUP BY origem;
+
+select origem,saldAnt,credito
+from (
+select origem,
+if(dataCadastro < '2017-09-10',(select sum(credito) - sum(debito) from relGeral where dataCadastro < '2017-09-10' group by origem),0) as saldAnt,
+if(dataCadastro >= '2017-09-10' and dataCadastro <='2017-09-17',
+(select sum(credito) from relGeral where dataCadastro >= '2017-09-10' and dataCadastro <='2017-09-17' group by origem),0)as credito from relGeral group by origem)as extrato;
+
+
+
+
+
+

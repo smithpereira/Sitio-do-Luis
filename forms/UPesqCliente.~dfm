@@ -1,0 +1,81 @@
+object pesqCliente: TpesqCliente
+  Left = 191
+  Top = 125
+  BorderIcons = []
+  BorderStyle = bsSingle
+  Caption = 'Pesquisar Cliente'
+  ClientHeight = 386
+  ClientWidth = 354
+  Color = clBtnFace
+  Font.Charset = ANSI_CHARSET
+  Font.Color = clWindowText
+  Font.Height = -15
+  Font.Name = 'Calibri'
+  Font.Style = []
+  Menu = MainMenu1
+  OldCreateOrder = False
+  PixelsPerInch = 96
+  TextHeight = 18
+  object GroupBox1: TGroupBox
+    Left = 17
+    Top = 10
+    Width = 264
+    Height = 55
+    Caption = 'Filtro'
+    TabOrder = 0
+    object RadioButton1: TRadioButton
+      Left = 21
+      Top = 22
+      Width = 113
+      Height = 17
+      Caption = 'Contrato'
+      TabOrder = 0
+    end
+    object RadioButton2: TRadioButton
+      Left = 104
+      Top = 23
+      Width = 113
+      Height = 17
+      Caption = 'Nome'
+      TabOrder = 1
+    end
+    object RadioButton3: TRadioButton
+      Left = 174
+      Top = 24
+      Width = 83
+      Height = 17
+      Caption = 'Endere'#231'o'
+      TabOrder = 2
+    end
+  end
+  object LabeledEdit1: TLabeledEdit
+    Left = 16
+    Top = 88
+    Width = 193
+    Height = 26
+    EditLabel.Width = 80
+    EditLabel.Height = 18
+    EditLabel.Caption = 'LabeledEdit1'
+    TabOrder = 1
+  end
+  object DBGrid1: TDBGrid
+    Left = 16
+    Top = 120
+    Width = 320
+    Height = 233
+    TabOrder = 2
+    TitleFont.Charset = ANSI_CHARSET
+    TitleFont.Color = clWindowText
+    TitleFont.Height = -15
+    TitleFont.Name = 'Calibri'
+    TitleFont.Style = []
+  end
+  object MainMenu1: TMainMenu
+    Left = 552
+    Top = 24
+    object Fechar1: TMenuItem
+      Caption = 'Fechar'
+      OnClick = Fechar1Click
+    end
+  end
+end
